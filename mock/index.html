@@ -138,6 +138,21 @@ tr.clk{cursor:pointer}
 .edge text{font-size:9.5px;fill:#8b9a93;font-weight:600}
 .edge.hl text{fill:var(--g-d)}
 .collbl{font-size:10.5px;fill:#8b9a93;font-weight:800;letter-spacing:.1em}
+/* knowledge graph (tab7) */
+.btn.kgv.on{background:var(--g);border-color:var(--g);color:#fff}
+#kg{width:100%;background:radial-gradient(circle at 50% 45%,#fbfdfc,#f2f6f4);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.kgn{cursor:pointer}
+.kgn .sh{stroke-width:1.8;transition:.12s}
+.kgn:hover .sh{stroke-width:3.4}
+.kgn text{font-size:9.5px;font-weight:700;fill:#2c3a34;paint-order:stroke;stroke:#fff;stroke-width:3.4;stroke-linejoin:round}
+.kgn.inst text{font-size:9px;font-weight:600;fill:#41504a}
+#kg.dense .kgn text{font-size:8.5px;stroke-width:3}
+#kg.dense .kgn.inst text{font-size:8px}
+.kgn.dim{opacity:.12} .kge.dim{opacity:.05}
+.kgn.sel .sh{stroke:#14181a;stroke-width:3.4}
+.kge line{stroke-width:1.5} .kge.hl line{stroke-width:3}
+.kge text{font-size:8.5px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3;stroke-linejoin:round}
+.trp{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px}
 .lgd{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--sub);margin-top:10px}
 .lgd i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1.4px solid}
 
@@ -500,6 +515,103 @@ Customer  ─eligibleFor→   Product</pre>
   </div>
 </div>
 
+<!-- ===================== TAB 7 ===================== -->
+<div class="panel" id="p7">
+  <div class="flow" style="border-style:solid;border-color:#cfe8da;background:var(--g-l2)">
+    <b>仕組みビュー</b>
+    <span>このタブは ①〜⑥ の裏側で動いている<b>オントロジーそのもの</b>を見る画面です。業務フローの外側にあり、
+    「レコメンドがどの知識構造の上で成立しているか」をナレッジグラフとして表現しています。</span>
+  </div>
+
+  <div class="card" style="padding:12px 16px">
+    <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+      <div style="display:flex;gap:6px">
+        <button class="btn s kgv on" data-v="tbox" onclick="setKGView('tbox')">スキーマ層（TBox）</button>
+        <button class="btn s kgv" data-v="abox" onclick="setKGView('abox')">インスタンス層（ABox）</button>
+        <button class="btn s kgv" data-v="all" onclick="setKGView('all')">統合ビュー</button>
+      </div>
+      <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer">
+        <input type="checkbox" id="kgInfer" onchange="drawKG()" style="accent-color:var(--g)">推論で導出されたトリプルを強調</label>
+      <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer">
+        <input type="checkbox" id="kgLbl" onchange="drawKG()" style="accent-color:var(--g)">全エッジに述語ラベルを表示</label>
+      <button class="btn s" onclick="KGSEED++;buildKG();">再配置</button>
+      <div style="margin-left:auto;font-size:11.5px;color:var(--sub)" id="kgWho"></div>
+    </div>
+  </div>
+
+  <div class="grid g21">
+    <div class="card">
+      <h3>ナレッジグラフ <span class="tagai" id="kgMode">TBox</span></h3>
+      <div class="cap" id="kgCap"></div>
+      <div id="kg"></div>
+      <div class="lgd" id="kgLgdN" style="margin-top:12px"></div>
+      <div class="lgd" id="kgLgdE" style="margin-top:6px;padding-top:9px;border-top:1px dashed var(--line)"></div>
+    </div>
+    <div>
+      <div class="card" id="kgDetail"></div>
+      <div class="card">
+        <h3>グラフ統計</h3>
+        <div class="grid g2" style="gap:8px" id="kgStats"></div>
+        <div style="margin-top:12px">
+          <div style="font-size:11.5px;color:var(--sub);margin-bottom:6px">トリプルの内訳</div>
+          <div id="kgTripleMix"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>オントロジーの3層</h3>
+        <div style="font-size:12px">
+          <div style="padding:8px 0;border-bottom:1px dashed #e6ece9">
+            <b style="color:var(--blue)">TBox（スキーマ）</b>　業務知識の定義。クラス階層と関係。全顧客・全チャネルで共有され、商品改定・制度改正はここの更新で全体に伝播します。</div>
+          <div style="padding:8px 0;border-bottom:1px dashed #e6ece9">
+            <b style="color:var(--g-d)">ABox（インスタンス）</b>　個々の顧客で観測された事実。「佐藤様の5月12日のブライダル決済」といった実データがノードになります。</div>
+          <div style="padding:8px 0">
+            <b style="color:var(--purple)">Entailment（推論で導出）</b>　TBox のルールを ABox に適用して<b>新たに生まれたトリプル</b>。
+            レコメンドの正体はこれで、グラフ上では破線で描かれます。担当者が辿れる「根拠」はこの導出過程そのものです。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h3>トリプルストア <span class="tagai">Subject – Predicate – Object</span></h3>
+      <div class="cap">グラフの全実体。<b>推論</b>のトリプルには導出元のルールが紐づきます。
+        <input id="kgQ" placeholder="絞り込み（例：indicates / 結婚 / R-07）" oninput="renderTriples()"
+          style="border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-family:inherit;font-size:12px;width:230px;margin-left:6px"></div>
+      <div class="tblwrap" style="max-height:420px;overflow-y:auto">
+        <table><thead><tr><th>主語</th><th>述語</th><th>目的語</th><th>種別</th><th>導出ルール</th></tr></thead>
+        <tbody id="kgTriples"></tbody></table></div>
+      <div style="font-size:11px;color:var(--sub);margin-top:8px" id="kgTripleCount"></div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>クエリコンソール <span class="tagai">SPARQL 風</span></h3>
+        <div class="cap">プリセットのクエリを、上のトリプルストアに対して実際に実行します（本モックではJSでのパターンマッチ）。</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px" id="kgQBtns"></div>
+        <pre id="kgSparql" style="font-size:11px;background:#0f2318;color:#c8e6d4;border-radius:8px;padding:12px;overflow-x:auto;margin:0 0 10px;line-height:1.7"></pre>
+        <div class="tblwrap"><table id="kgQRes"></table></div>
+      </div>
+      <div class="card">
+        <h3>オントロジーの運用と更新履歴</h3>
+        <div class="cap">誰が知識をメンテナンスし、何を起点に更新されたか。<b>面談フィードバックがそのままスキーマ更新の起点</b>になります。</div>
+        <div class="tblwrap"><table><thead><tr><th>版</th><th>日付</th><th>更新内容</th><th>起点</th><th>主管</th></tr></thead>
+        <tbody>
+          <tr><td><b>v3.2</b></td><td>2026-07-28</td><td>提案抑制フラグを Constraint 配下に追加（介護・疾病・相続）</td><td>面談フィードバック 214件の分析</td><td>マーケ部</td></tr>
+          <tr><td>v3.1</td><td>2026-06-10</td><td><code>precedes</code> のリードタイム統計を再推定（結婚→住宅取得 16→14ヶ月）</td><td>実績データの再学習</td><td>データ部門</td></tr>
+          <tr><td>v3.0</td><td>2026-04-01</td><td>NISA 制度改正に伴う Product 階層の再編</td><td>制度改正</td><td>商品部</td></tr>
+          <tr><td>v2.8</td><td>2026-02-15</td><td><code>restrictedBy</code> に勤務先団体保障の制約を追加</td><td>担当者フィードバック</td><td>マーケ部</td></tr>
+          <tr><td>v2.7</td><td>2025-12-05</td><td>LifeStage クラスを新設し、イベントから <code>entails</code> で接続</td><td>ユースケース拡張</td><td>マーケ部</td></tr>
+        </tbody></table></div>
+        <div class="warnbox" style="margin-top:12px;font-size:11.5px">
+          <div class="h">運用上の論点</div>
+          スキーマの主管が分散すると、知識の一貫性が崩れます。<b>誰がクラス・関係・ルールの追加を承認するか</b>（マーケ部／商品部／データ部門の役割分担）は、
+          導入時に最初に決めるべき論点です。
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="foot">WealthSignal AI（モック）／ 表示されている顧客情報・数値・レコメンド結果・統計はすべて架空のサンプルです。ロゴはモック用の代替表現です。</div>
 </div>
 
@@ -516,7 +628,7 @@ Customer  ─eligibleFor→   Product</pre>
 /* =========================================================
    サンプルデータ（すべて架空）
    ========================================================= */
-const TABS=["兆候ダッシュボード","顧客360°","ライフイベント推論","提案レコメンド","根拠・エビデンス","面談準備・アクション"];
+const TABS=["兆候ダッシュボード","顧客360°","ライフイベント推論","提案レコメンド","根拠・エビデンス","面談準備・アクション","オントロジー構造"];
 
 const DATA=[
 {
@@ -1127,6 +1239,9 @@ function renderCustomer(){
   $("quest").innerHTML=ck(c.talk.quest); $("mats").innerHTML=ck(c.talk.mats); $("comp").innerHTML=ck(c.talk.comp);
   $("acts").innerHTML=c.talk.acts.map(a=>`<tr><td>${a[0]}</td><td>${a[1]}</td><td>${a[2]}</td></tr>`).join("");
 
+  /* --- ⑦ --- */
+  buildKG();
+
   /* copilot */
   $("copBody").innerHTML=`<div class="msg a"><b>${c.name} 様</b>の画面を参照しています。推論根拠・提案理由・データ出所について、この画面の文脈でお答えします。</div>`;
   $("copSug").innerHTML=c.copilot.map((x,i)=>`<span onclick="ask(DATA.find(d=>d.id==='${c.id}').copilot[${i}][0])">${x[0]}</span>`).join("");
@@ -1303,6 +1418,379 @@ function ask(q){
   const ans=hit?hit[1]:`「${q}」について、この画面の文脈で確認します。<b>本モックではサンプル応答のみ</b>を返します。実装時は③のオントロジー経路と⑤の根拠データを参照し、実在ノードにグラウンディングした回答を生成します（存在しない商品・根拠は生成しません）。`;
   setTimeout(()=>{body.insertAdjacentHTML("beforeend",`<div class="msg a">${ans}</div>`);body.scrollTop=body.scrollHeight;},260);
   $("copIn").value=""; body.scrollTop=body.scrollHeight;
+}
+
+/* =========================================================
+   ⑦ オントロジー・ナレッジグラフ
+   ========================================================= */
+const GRP={person:["#2f6fb0","Person（個人・世帯）"],signal:["#3a97c9","Signal（シグナル）"],
+ event:["#00a040","LifeEvent（ライフイベント）"],stage:["#d69b3a","LifeStage（ライフステージ）"],
+ need:["#8a5cd0","FinancialNeed（金融ニーズ）"],product:["#0f9b8e","Product（商品・施策）"],
+ constraint:["#d0452b","Constraint（制約）"]};
+
+/* TBox：クラス階層 [クラス, 上位クラス, グループ, 定義] */
+const CLASSES=[
+ ["Person",null,"person","個人・世帯を表す最上位クラス"],
+ ["Customer","Person","person","当行と取引関係を持つ個人。Oliveランク・リスク許容度・投資経験をプロパティに持つ"],
+ ["Household","Person","person","世帯。NISA枠の最適化など、家計単位で扱うべき論点の主体"],
+ ["Signal",null,"signal","顧客について観測可能な事象の最上位クラス。ライフイベント推定の入力となる"],
+ ["TransactionSignal","Signal","signal","決済に由来（加盟店カテゴリ・金額・頻度）"],
+ ["BehaviorSignal","Signal","signal","アプリ行動に由来（画面遷移・シミュレータ利用・コンテンツ閲覧）"],
+ ["AccountSignal","Signal","signal","口座の入出金・残高・振込に由来"],
+ ["ContractSignal","Signal","signal","契約・満期・更新に由来"],
+ ["LifeEvent",null,"event","顧客の人生に発生する事象。confidence と expectedTime をプロパティに持つ"],
+ ["結婚","LifeEvent","event","世帯形成の起点となるイベント"],["出産","LifeEvent","event","教育資金・保障のニーズを生むイベント"],
+ ["入学","LifeEvent","event","教育費フェーズへの移行点"],["転職","LifeEvent","event","収入・投資余力の変化点"],
+ ["住宅取得","LifeEvent","event","頭金・借入の同時設計が必要なイベント"],["退職","LifeEvent","event","出口期への移行点"],
+ ["介護","LifeEvent","event","提案抑制の対象カテゴリ"],["相続","LifeEvent","event","承継ニーズを生む。提案抑制の対象カテゴリ"],
+ ["LifeStage",null,"stage","一定期間続く顧客の状態。イベントによって遷移する"],
+ ["単身形成期","LifeStage","stage",""],["世帯形成期","LifeStage","stage",""],["教育資金形成期","LifeStage","stage",""],
+ ["資産充実期","LifeStage","stage",""],["出口期","LifeStage","stage",""],
+ ["FinancialNeed",null,"need","イベントから導出される金融上の必要性。amount と horizon を持つ"],
+ ["流動性確保","FinancialNeed","need","いつでも動かせる資金の確保"],["目的資金形成","FinancialNeed","need","使途と期限が定まった資金の形成"],
+ ["保障","FinancialNeed","need","万一に備える必要保障額の充足"],["借入","FinancialNeed","need","資金調達と返済負担の最適化"],
+ ["税制活用","FinancialNeed","need","NISA・iDeCo等の非課税/控除枠の活用"],["承継","FinancialNeed","need","次世代への資産移転"],
+ ["Product",null,"product","ニーズを充足する商品・施策"],
+ ["預金","Product","product",""],["投資信託","Product","product",""],["NISA","Product","product",""],
+ ["iDeCo","Product","product",""],["保険","Product","product",""],["ローン","Product","product",""],["信託","Product","product",""],
+ ["Constraint",null,"constraint","提案可能性を制限する条件。充足されない提案は自動除外される"],
+ ["適合性制約","Constraint","constraint","リスク許容度・投資経験・財産状況との整合"],
+ ["制度上限","Constraint","constraint","NISA枠・iDeCo拠出限度等の制度上の制限"],
+ ["提案抑制フラグ","Constraint","constraint","介護・疾病・相続など、検知できても能動提案を行わない領域の指定"]];
+
+/* TBox：オブジェクトプロパティ [主語クラス, 述語, 目的語クラス, 説明] */
+const PROPS=[
+ ["Customer","hasSignal","Signal","顧客が発した観測可能な事象"],
+ ["Signal","indicates","LifeEvent","[weight] シグナルがイベントを示唆する"],
+ ["LifeEvent","precedes","LifeEvent","[medianLeadTime, probability] イベント間の時間的先行関係"],
+ ["LifeEvent","entails","LifeStage","イベントによるライフステージの遷移"],
+ ["LifeEvent","requires","FinancialNeed","[amount, horizon] イベントが生む金融ニーズ"],
+ ["FinancialNeed","satisfiedBy","Product","[fitScore] ニーズを充足する商品"],
+ ["Product","conflictsWith","Product","同時提案が非合理となる組み合わせ"],
+ ["Product","restrictedBy","Constraint","制約による提案可否の判定"],
+ ["Customer","eligibleFor","Product","顧客が提案対象となりうる商品"],
+ ["Customer","inStage","LifeStage","顧客の現在のライフステージ"],
+ ["Customer","memberOf","Household","世帯への所属"],
+ ["Constraint","suppresses","LifeEvent","抑制フラグによる能動提案の停止"]];
+
+/* データタイププロパティ */
+const DPROPS=[["LifeEvent","confidence","xsd:decimal"],["LifeEvent","expectedTime","xsd:string"],
+ ["Signal","observedAt","xsd:date"],["Signal","weight","xsd:decimal"],["Signal","source","xsd:string"],
+ ["FinancialNeed","targetAmount","xsd:string"],["FinancialNeed","horizon","xsd:string"],
+ ["Product","acceptanceProb","xsd:decimal"],["Customer","oliveRank","xsd:string"],["Customer","riskTolerance","xsd:string"]];
+
+const PCOL={subClassOf:"#9aa8a2","rdf:type":"#b9c6bf",hasSignal:"#2f6fb0",indicates:"#00a040",precedes:"#d69b3a",
+ entails:"#d69b3a",requires:"#8a5cd0",satisfiedBy:"#0f9b8e",restrictedBy:"#d0452b",suppresses:"#d0452b",
+ eligibleFor:"#7d8a84",inStage:"#d69b3a",memberOf:"#2f6fb0",conflictsWith:"#d0452b"};
+
+const CLSOF=Object.fromEntries(CLASSES.map(c=>[c[0],{parent:c[1],g:c[2],def:c[3]}]));
+const kw=(s,m,d)=>{for(const[k,v] of m)if(s.includes(k))return v;return d;};
+const evtClass=s=>kw(s,[["結婚","結婚"],["出産","出産"],["第一子","出産"],["入学","入学"],["受験","入学"],["教育","入学"],
+  ["転職","転職"],["住宅","住宅取得"],["借換","住宅取得"],["退職","退職"],["定年","退職"],["介護","介護"],["相続","相続"]],"LifeEvent");
+const stgClass=s=>kw(s,[["単身","単身形成期"],["世帯","世帯形成期"],["教育","教育資金形成期"],["充実","資産充実期"],["出口","出口期"]],null);
+const needClass=s=>kw(s,[["流動性","流動性確保"],["待機","流動性確保"],["同時負担","流動性確保"],["頭金","目的資金形成"],
+  ["形成","目的資金形成"],["配分","目的資金形成"],["準備","目的資金形成"],["保障","保障"],["返済","借入"],["借入","借入"],
+  ["NISA","税制活用"],["非課税","税制活用"],["出口設計","税制活用"],["承継","承継"],["贈与","承継"],["不動産","承継"],
+  ["判断能力","承継"],["取り崩し","目的資金形成"]],"FinancialNeed");
+const prodClass=s=>kw(s,[["NISA","NISA"],["iDeCo","iDeCo"],["DC","iDeCo"],["つみたて","投資信託"],["ファンド","投資信託"],
+  ["インデックス","投資信託"],["債券","投資信託"],["分散","投資信託"],["保険","保険"],["ローン","ローン"],["審査","ローン"],
+  ["信託","信託"],["預金","預金"],["定期","預金"],["相談","Product"]],"Product");
+
+/* ---- ABox：顧客インスタンスのトリプル生成 ---- */
+function aboxTriples(c){
+  const T=[],P=x=>":"+x, cu=P(c.name.replace(/\s/g,""));
+  const push=(s,p,o,k,r,lit)=>T.push({s,p,o,k,r,lit:!!lit});
+  push(cu,"rdf:type",P("Customer"),"type","（登録データ）");
+  push(cu,"oliveRank",'"'+c.rank+'"',"assert","",1);
+  push(cu,"riskTolerance",'"'+c.risk+'"',"assert","",1);
+  const ev=P(c.event.label.split("／")[0].trim().replace(/\s/g,""));
+  c.signals.forEach(s=>{
+    const si=P(s.label.replace(/\s/g,""));
+    push(cu,"hasSignal",si,"assert","（観測データ）");
+    push(si,"rdf:type",P(s.type),"type","（正規化モデルによる分類）");
+    push(si,"observedAt",'"'+s.date+'"',"assert","",1);
+    push(si,"weight",'"'+(s.w/100).toFixed(2)+'"',"assert","",1);
+    push(si,"source",'"'+s.src+'"',"assert","",1);
+    push(si,"indicates",ev,"infer",ruleFor(c,"indicates"));
+  });
+  push(ev,"rdf:type",P(evtClass(c.event.label)),"type","（クラス割当）");
+  push(ev,"confidence",'"'+(c.event.conf/100).toFixed(2)+'"',"infer",ruleFor(c,"conf"),1);
+  push(ev,"expectedTime",'"'+c.event.timing+'"',"infer",ruleFor(c,"conf"),1);
+  const stg=stgClass(c.event.stage); if(stg)push(cu,"inStage",P(stg),"infer","R-05");
+  c.derived.forEach(d=>{
+    const di=P(d.label.replace(/\s/g,""));
+    push(ev,"precedes",di,"infer",ruleFor(c,"precedes"));
+    push(di,"rdf:type",P(stgClass(d.label)&&d.label.includes("期")?stgClass(d.label):evtClass(d.label)),"type","（クラス割当）");
+    push(di,"probability",'"'+(d.prob/100).toFixed(2)+'"',"infer",ruleFor(c,"precedes"),1);
+    push(di,"medianLeadTime",'"'+d.lead+'"',"infer","（コホート統計）",1);
+  });
+  c.needs.forEach(n=>{
+    const ni=P(n.label.replace(/\s/g,"")), parts=n.sub.split("/");
+    n.from.forEach(f=>{
+      const src=f==="e0"?ev:P((c.derived.find(d=>d.id===f)||{label:f}).label.replace(/\s/g,""));
+      push(src,"requires",ni,"infer",ruleFor(c,"requires"));
+    });
+    push(ni,"rdf:type",P(needClass(n.label)),"type","（クラス割当）");
+    push(ni,"targetAmount",'"'+parts[0].trim()+'"',"infer",ruleFor(c,"requires"),1);
+    if(parts[1])push(ni,"horizon",'"'+parts[1].trim()+'"',"infer",ruleFor(c,"requires"),1);
+  });
+  c.prods.forEach(p=>{
+    const pi=P(p.label.replace(/\s/g,""));
+    p.needs.forEach(n=>{
+      const nn=c.needs.find(x=>x.id===n); if(nn)push(P(nn.label.replace(/\s/g,"")),"satisfiedBy",pi,"infer",ruleFor(c,"satisfiedBy"));
+    });
+    push(pi,"rdf:type",P(prodClass(p.label)),"type","（クラス割当）");
+    push(cu,"eligibleFor",pi,"infer","R-30");
+    const r=c.recs.find(x=>x.prod===p.id);
+    if(r&&typeof r.accept==="number")push(pi,"acceptanceProb",'"'+(r.accept/100).toFixed(2)+'"',"infer","（受諾確率モデル）",1);
+  });
+  c.excl.slice(0,2).forEach((e,i)=>{
+    const xi=P(e[0].replace(/\s/g,"")),
+      ci=P(e[1].includes("抑制")?"提案抑制フラグ":e[1].includes("適合性")||e[1].includes("リスク")||e[1].includes("経験")?"適合性制約":"制度上限");
+    push(xi,"rdf:type",P(prodClass(e[0])),"type","（クラス割当）");
+    push(xi,"restrictedBy",ci,"infer","R-20");
+    push(ci,"rdf:type",P(ci.slice(1)),"type","（クラス割当）");
+    push(xi,"excludedReason",'"'+e[1]+'"',"infer","R-20",1);
+  });
+  if(c.id==="c5"){
+    push(":提案抑制フラグ_介護","rdf:type",":提案抑制フラグ","type","（クラス割当）");
+    push(":提案抑制フラグ_介護","suppresses",ev,"infer","R-95");
+  }
+  return T;
+}
+function ruleFor(c,kind){
+  const M={c1:{indicates:"R-01",conf:"M-03",precedes:"R-07",requires:"R-12",satisfiedBy:"R-15"},
+           c2:{indicates:"R-33",conf:"R-31",precedes:"R-40",requires:"R-31",satisfiedBy:"R-55"},
+           c3:{indicates:"R-61",conf:"R-61",precedes:"R-70",requires:"R-70",satisfiedBy:"R-63"},
+           c4:{indicates:"R-11",conf:"R-18",precedes:"R-15",requires:"R-15",satisfiedBy:"R-27"},
+           c5:{indicates:"R-91",conf:"R-91",precedes:"R-96",requires:"R-96",satisfiedBy:"R-97"}};
+  return M[c.id][kind]||"";
+}
+
+/* ---- グラフ構築 ---- */
+let KGVIEW="tbox",KGSEED=7,KG={nodes:[],edges:[],pos:{}},KGSEL=null,STORE=[];
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
+  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+function kgSets(){
+  const nodes=[],edges=[],seen={};
+  const add=n=>{if(!seen[n.id]){seen[n.id]=n;nodes.push(n)}return seen[n.id]};
+  if(KGVIEW!=="abox"){
+    CLASSES.forEach(([id,par,g,def])=>add({id:"C:"+id,label:id,g,kind:"class",parent:par,def}));
+    CLASSES.forEach(([id,par])=>{if(par)edges.push({s:"C:"+id,p:"subClassOf",o:"C:"+par,k:"schema"})});
+    PROPS.forEach(([s,p,o,note])=>edges.push({s:"C:"+s,p,o:"C:"+o,k:"schema",note}));
+  }
+  if(KGVIEW!=="tbox"){
+    const T=STORE.filter(t=>!t.lit&&t.k!=="schema");
+    T.forEach(t=>{
+      if(t.p==="rdf:type"){
+        if(KGVIEW==="all"){const cn="C:"+t.o.slice(1);
+          if(seen[cn])edges.push({s:t.s,p:"rdf:type",o:cn,k:"type"});}
+        return;
+      }
+      [t.s,t.o].forEach(x=>{
+        if(x.startsWith("C:"))return;
+        const ty=STORE.find(y=>y.s===x&&y.p==="rdf:type");
+        const cls=ty?ty.o.slice(1):"Thing";
+        add({id:x,label:x.slice(1),g:(CLSOF[cls]||{}).g||"person",kind:"inst",cls,def:""});
+      });
+      edges.push({s:t.s,p:t.p,o:t.o,k:t.k,rule:t.r});
+    });
+  }
+  const ids=new Set(nodes.map(n=>n.id));
+  return {nodes,edges:edges.filter(e=>ids.has(e.s)&&ids.has(e.o))};
+}
+function layoutKG(nodes,edges,seed){
+  const rnd=mulberry32(seed),gs=Object.keys(GRP),anc={};
+  const R=230+nodes.length*3.6;
+  gs.forEach((g,i)=>{const a=i/gs.length*Math.PI*2-Math.PI/2;anc[g]={x:Math.cos(a)*R,y:Math.sin(a)*R*.82}});
+  nodes.forEach(n=>{const a=anc[n.g]||{x:0,y:0};n.x=a.x+(rnd()-.5)*170;n.y=a.y+(rnd()-.5)*170;n.vx=0;n.vy=0;n.deg=0});
+  const idx={};nodes.forEach((n,i)=>idx[n.id]=i);
+  const E=edges.map(e=>[idx[e.s],idx[e.o]]).filter(e=>e[0]!==undefined&&e[1]!==undefined);
+  E.forEach(([i,j])=>{nodes[i].deg++;nodes[j].deg++});
+  const N=nodes.length,IT=420;
+  for(let it=0;it<IT;it++){
+    const k=1-it/IT*.75;
+    for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){
+      const a=nodes[i],b=nodes[j];let dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy;
+      if(d2>220000)continue; if(d2<1)d2=1;
+      const d=Math.sqrt(d2),f=5600/d2,fx=dx/d*f,fy=dy/d*f;
+      a.vx+=fx;a.vy+=fy;b.vx-=fx;b.vy-=fy;
+    }
+    E.forEach(([i,j])=>{const a=nodes[i],b=nodes[j];const dx=b.x-a.x,dy=b.y-a.y;
+      const d=Math.hypot(dx,dy)||.01,f=(d-104)*.05,fx=dx/d*f,fy=dy/d*f;
+      a.vx+=fx;a.vy+=fy;b.vx-=fx;b.vy-=fy;});
+    nodes.forEach(n=>{const a=anc[n.g]||{x:0,y:0};
+      n.vx+=(a.x-n.x)*.014;n.vy+=(a.y-n.y)*.014;n.vx-=n.x*.0022;n.vy-=n.y*.0022;
+      n.x+=Math.max(-16,Math.min(16,n.vx*k));n.y+=Math.max(-16,Math.min(16,n.vy*k));n.vx*=.8;n.vy*=.8;});
+  }
+}
+function buildKG(){
+  STORE=[...schemaTriples(),...aboxTriples(cur)];
+  KG=kgSets(); KGSEL=null;
+  layoutKG(KG.nodes,KG.edges,KGSEED);
+  KG.pos=Object.fromEntries(KG.nodes.map(n=>[n.id,n]));
+  drawKG(); kgDefaultDetail(); renderTriples(); renderKGStats(); renderKGQueries();
+  $("kgWho").innerHTML=`インスタンス層の対象顧客：<b>${cur.name}</b> 様（顧客を切り替えるとABoxが入れ替わります）`;
+  $("kgMode").textContent={tbox:"TBox",abox:"ABox",all:"TBox + ABox"}[KGVIEW];
+  $("kgCap").innerHTML={
+   tbox:"業務知識の定義そのもの。四角＝クラス、線＝関係。この構造は全顧客・全チャネルで共有され、個社の推論はすべてこの上に載ります。",
+   abox:`<b>${cur.name}</b> 様について観測・導出された実体のグラフ。丸＝インスタンス。<b>破線＝推論で導出されたトリプル</b>で、レコメンドの正体はこれです。`,
+   all:"スキーマ（四角）とインスタンス（丸）を <code>rdf:type</code> で接続した統合ビュー。個々の事実がどのクラス定義に紐づいているかが見えます。"}[KGVIEW];
+}
+function schemaTriples(){
+  const T=[];
+  CLASSES.forEach(([id,par])=>{if(par)T.push({s:":"+id,p:"subClassOf",o:":"+par,k:"schema",r:"（TBox定義）"})});
+  PROPS.forEach(([s,p,o])=>T.push({s:":"+s,p,o:":"+o,k:"schema",r:"（TBox定義）"}));
+  DPROPS.forEach(([c,p,t])=>T.push({s:":"+c,p,o:t,k:"schema",r:"（TBox定義）",lit:1}));
+  return T;
+}
+function setKGView(v){
+  KGVIEW=v;
+  document.querySelectorAll(".kgv").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  buildKG();
+}
+function drawKG(){
+  const N=KG.nodes,E=KG.edges;
+  if(!N.length){$("kg").innerHTML="";return;}
+  const xs=N.map(n=>n.x),ys=N.map(n=>n.y),pad=70;
+  const x0=Math.min(...xs)-pad,x1=Math.max(...xs)+pad,y0=Math.min(...ys)-pad,y1=Math.max(...ys)+pad;
+  const emph=$("kgInfer").checked,allLbl=$("kgLbl").checked;
+  const nbr=new Set();
+  if(KGSEL){nbr.add(KGSEL);E.forEach(e=>{if(e.s===KGSEL)nbr.add(e.o);if(e.o===KGSEL)nbr.add(e.s)})}
+  $("kg").className=KGVIEW==="all"?"dense":"";
+  let s=`<svg viewBox="${x0} ${y0} ${x1-x0} ${y1-y0}" width="100%" height="${KGVIEW==="all"?700:620}" preserveAspectRatio="xMidYMid meet">`;
+  E.forEach(e=>{
+    const a=KG.pos[e.s],b=KG.pos[e.o];if(!a||!b)return;
+    const hl=KGSEL&&(e.s===KGSEL||e.o===KGSEL), dim=KGSEL&&!hl;
+    const inf=e.k==="infer", col=PCOL[e.p]||"#b9c6bf";
+    const op=emph?(inf?1:.16):(e.k==="type"?.45:.75);
+    const da=e.p==="subClassOf"||e.k==="type"?"4 3":inf?"6 4":"";
+    s+=`<g class="kge ${hl?"hl":""} ${dim?"dim":""}">
+      <line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${col}" stroke-opacity="${op}" ${da?`stroke-dasharray="${da}"`:""}/>`;
+    if(allLbl||hl)s+=`<text x="${(a.x+b.x)/2}" y="${(a.y+b.y)/2-3}" text-anchor="middle" fill="${col}">${e.p}</text>`;
+    s+=`</g>`;
+  });
+  N.forEach(n=>{
+    const col=(GRP[n.g]||GRP.person)[0], dim=KGSEL&&!nbr.has(n.id), sel=n.id===KGSEL;
+    const r=6+Math.min(7,n.deg*.55);
+    const shape=n.kind==="class"
+      ? `<rect class="sh" x="${n.x-r}" y="${n.y-r}" width="${r*2}" height="${r*2}" rx="3.5" fill="#fff" stroke="${col}"/>`
+      : `<circle class="sh" cx="${n.x}" cy="${n.y}" r="${r}" fill="${col}22" stroke="${col}"/>`;
+    s+=`<g class="kgn ${n.kind} ${dim?"dim":""} ${sel?"sel":""}" onclick="kgPick('${n.id}')">
+      ${shape}<text x="${n.x}" y="${n.y+r+10}" text-anchor="middle">${trunc(n.label,13)}</text></g>`;
+  });
+  s+=`</svg>`;
+  $("kg").innerHTML=s;
+  $("kgLgdN").innerHTML=`<span style="font-weight:800;color:var(--ink)">ノード</span>`+
+    Object.entries(GRP).map(([k,v])=>`<span><i style="background:${v[0]}33;border-color:${v[0]}"></i>${v[1]}</span>`).join("")+
+    `<span style="margin-left:6px"><i style="background:#fff;border-color:#8b9a93;border-radius:2px"></i>■ クラス（TBox）</span>
+     <span><i style="background:#8b9a9333;border-color:#8b9a93;border-radius:50%"></i>● インスタンス（ABox）</span>`;
+  const used=[...new Set(E.map(e=>e.p))];
+  $("kgLgdE").innerHTML=`<span style="font-weight:800;color:var(--ink)">関係（述語）</span>`+
+    used.map(p=>`<span><i style="background:${PCOL[p]||"#b9c6bf"};border-color:${PCOL[p]||"#b9c6bf"};border-radius:0;height:3px;width:15px"></i>${p}</span>`).join("")+
+    `<span style="margin-left:6px">破線＝推論で導出されたトリプル</span>`;
+}
+function kgPick(id){
+  KGSEL=KGSEL===id?null:id; drawKG();
+  if(!KGSEL){kgDefaultDetail();return;}
+  const n=KG.pos[id],col=(GRP[n.g]||GRP.person)[0];
+  const out=KG.edges.filter(e=>e.s===id),inc=KG.edges.filter(e=>e.o===id);
+  const lit=STORE.filter(t=>t.s===id.replace(/^C:/,":")&&t.lit);
+  const row=(e,dir)=>`<div style="padding:5px 0;border-bottom:1px dashed #eef2f0" class="trp">
+     ${dir==="o"?"":`<span style="color:var(--sub)">${KG.pos[e.s]?KG.pos[e.s].label:e.s}</span> `}
+     <b style="color:${PCOL[e.p]||"#5f6f68"}">${e.p}</b>
+     ${dir==="o"?` <span style="color:var(--sub)">${KG.pos[e.o]?KG.pos[e.o].label:e.o}</span>`:""}
+     ${e.k==="infer"?`<span class="badge b-pp" style="margin-left:5px">推論 ${e.rule||""}</span>`:e.k==="schema"?`<span class="badge b-lo" style="margin-left:5px">定義</span>`:e.k==="type"?"":`<span class="badge b-ok" style="margin-left:5px">観測</span>`}</div>`;
+  $("kgDetail").innerHTML=`<h3>ノード詳細</h3>
+    <div style="display:flex;align-items:center;gap:9px;margin:8px 0 4px">
+      <span style="width:13px;height:13px;background:${n.kind==="class"?"#fff":col+"33"};border:2px solid ${col};border-radius:${n.kind==="class"?"3px":"50%"}"></span>
+      <span style="font-size:16px;font-weight:800">${n.label}</span>
+      <span class="badge ${n.kind==="class"?"b-lo":"b-ok"}">${n.kind==="class"?"Class（TBox）":"Individual（ABox）"}</span></div>
+    <div class="trp" style="color:var(--sub);margin-bottom:9px">${n.kind==="class"?":"+n.label:n.id}</div>
+    ${n.def?`<div style="font-size:12.5px;margin-bottom:10px">${n.def}</div>`:""}
+    ${n.kind==="class"&&n.parent?`<div style="font-size:12px;margin-bottom:8px">上位クラス：<b>${n.parent}</b></div>`:""}
+    ${n.kind==="inst"?`<div style="font-size:12px;margin-bottom:8px">型：<b>${n.cls}</b>（<code>rdf:type</code>）</div>`:""}
+    ${lit.length?`<div style="font-size:11.5px;font-weight:800;color:var(--sub);margin:10px 0 4px">データプロパティ</div>
+      ${lit.map(t=>`<div class="trp" style="padding:3px 0"><b style="color:#5f6f68">${t.p}</b> ${t.o}</div>`).join("")}`:""}
+    <div style="font-size:11.5px;font-weight:800;color:var(--sub);margin:12px 0 4px">出ていく関係（${out.length}）</div>
+    ${out.length?out.map(e=>row(e,"o")).join(""):'<div style="font-size:12px;color:var(--sub)">なし</div>'}
+    <div style="font-size:11.5px;font-weight:800;color:var(--sub);margin:12px 0 4px">入ってくる関係（${inc.length}）</div>
+    ${inc.length?inc.map(e=>row(e,"i")).join(""):'<div style="font-size:12px;color:var(--sub)">なし</div>'}`;
+}
+function kgDefaultDetail(){
+  $("kgDetail").innerHTML=`<h3>ノード詳細</h3>
+   <div class="cap">ノードをクリックすると、そのクラス定義／インスタンスのプロパティと、接続しているトリプルが表示され、1ホップ近傍だけが強調されます。</div>
+   <div class="ai"><div class="h"><span class="dot"></span>この画面の意味</div>
+   ①〜⑥の画面は、すべてこのグラフの<b>射影</b>です。③の推論グラフは「あるシグナルから商品に至る経路」を抜き出したもの、
+   ④のレコメンドは <code>satisfiedBy</code> の先にあるノード、⑤の根拠は各トリプルの由来（観測／推論／定義）にあたります。
+   <b>画面を増やしても、知識の定義は一箇所で済む</b>——これがオントロジーを挟む実利です。</div>`;
+}
+function renderKGStats(){
+  const cls=CLASSES.length,rel=PROPS.length,dp=DPROPS.length;
+  const inst=new Set(STORE.filter(t=>t.p==="rdf:type").map(t=>t.s)).size;
+  const asrt=STORE.filter(t=>t.k==="assert").length,inf=STORE.filter(t=>t.k==="infer").length;
+  const typ=STORE.filter(t=>t.k==="type").length,sch=STORE.filter(t=>t.k==="schema").length;
+  const tot=STORE.length;
+  const cards=[["クラス（TBox）",cls],["関係（Object Property）",rel],["データプロパティ",dp],
+    ["インスタンス（ABox）",inst],["トリプル総数",tot],["うち推論で導出",inf]];
+  $("kgStats").innerHTML=cards.map(([l,v])=>`<div class="kpi" style="padding:9px 11px"><div class="l" style="font-size:10.5px">${l}</div><div class="v" style="font-size:20px">${v}</div></div>`).join("");
+  const mix=[["定義（TBox）",sch,"var(--blue)"],["観測（実データ）",asrt,"var(--g)"],["型付け（rdf:type）",typ,"#b9c6bf"],["推論で導出",inf,"var(--purple)"]];
+  $("kgTripleMix").innerHTML=mix.map(([l,v,c])=>`<div style="margin-bottom:7px">
+    <div style="display:flex;justify-content:space-between;font-size:11.5px"><span>${l}</span><b>${v}</b></div>
+    <div class="meter"><i style="width:${v/tot*100}%;background:${c}"></i></div></div>`).join("")+
+    `<div style="font-size:11px;color:var(--sub);margin-top:6px">推論トリプルが全体の <b>${Math.round(inf/tot*100)}%</b>。
+     この部分が「AIが新たに生み出した知識」であり、レコメンドの実体です。</div>`;
+}
+function renderTriples(){
+  const q=($("kgQ").value||"").toLowerCase();
+  const rows=STORE.filter(t=>!q||[t.s,t.p,t.o,t.r||""].join(" ").toLowerCase().includes(q));
+  const bd={schema:["b-lo","定義"],assert:["b-ok","観測"],infer:["b-pp","推論"],type:["b-gray","型付け"]};
+  $("kgTriples").innerHTML=rows.slice(0,400).map(t=>`<tr>
+    <td class="trp">${t.s}</td><td class="trp"><b style="color:${PCOL[t.p]||"#5f6f68"}">${t.p}</b></td>
+    <td class="trp">${t.o}</td>
+    <td><span class="badge ${bd[t.k][0]}">${bd[t.k][1]}</span></td>
+    <td style="font-size:11px;color:var(--sub)">${t.r||""}</td></tr>`).join("");
+  $("kgTripleCount").innerHTML=`${rows.length} トリプル${rows.length>400?"（先頭400件を表示）":""}　／　全 ${STORE.length} 件（TBox定義 ＋ ${cur.name} 様のABox）`;
+}
+/* ---- クエリコンソール ---- */
+const QUERIES=[
+ {n:"確度80%以上のイベントを持つ顧客（全顧客横断）",
+  q:`SELECT ?customer ?event ?conf WHERE {\n  ?customer rdf:type :Customer .\n  ?customer :hasSignal ?s .\n  ?s :indicates ?event .\n  ?event :confidence ?conf .\n  FILTER( ?conf >= 0.80 )\n}`,
+  run:()=>{const rows=[];
+    DATA.forEach(c=>{if(c.event.conf>=80)rows.push([":"+c.name.replace(/\s/g,""),":"+c.event.label.split("／")[0].trim().replace(/\s/g,""),(c.event.conf/100).toFixed(2)])});
+    return {h:["?customer","?event","?conf"],r:rows,note:"5名のABoxを横断。同じ問いを全顧客に投げられることがナレッジグラフの実利です。"}}},
+ {n:"イベントから商品に至る経路（この顧客）",
+  q:`SELECT ?event ?need ?product WHERE {\n  ?customer rdf:type :Customer .\n  ?customer :hasSignal ?s .\n  ?s :indicates ?e .\n  ?e :precedes* ?event .\n  ?event :requires ?need .\n  ?need :satisfiedBy ?product .\n}`,
+  run:()=>{const rows=[];
+    cur.prods.forEach(p=>{p.needs.forEach(nid=>{const n=cur.needs.find(x=>x.id===nid);if(!n)return;
+      n.from.forEach(f=>{const src=f==="e0"?cur.event.label.split("／")[0].trim():(cur.derived.find(d=>d.id===f)||{}).label;
+        rows.push([":"+src,":"+n.label,":"+p.label])})})});
+    return {h:["?event","?need","?product"],r:rows.slice(0,8),note:"③の推論グラフは、このパスクエリの結果を可視化したものです。同じ知識を画面ごとに作り直す必要はありません。"}}},
+ {n:"提案抑制フラグが適用されているケース",
+  q:`SELECT ?flag ?event WHERE {\n  ?flag rdf:type :提案抑制フラグ .\n  ?flag :suppresses ?event .\n}`,
+  run:()=>{const rows=STORE.filter(t=>t.p==="suppresses"&&t.k!=="schema").map(t=>[t.s,t.o]);
+    return {h:["?flag","?event"],r:rows,note:rows.length?"抑制フラグが有効なため、このイベントを起点とした能動的な商品提案は生成されません。":"この顧客には抑制フラグは適用されていません（高橋 亮 様に切り替えると結果が返ります）。"}}},
+ {n:"制約により除外された商品と理由",
+  q:`SELECT ?product ?constraint ?reason WHERE {\n  ?product :restrictedBy ?constraint .\n  ?product :excludedReason ?reason .\n}`,
+  run:()=>{const rows=STORE.filter(t=>t.p==="restrictedBy"&&t.k!=="schema").map(t=>{
+      const rs=STORE.find(y=>y.s===t.s&&y.p==="excludedReason");
+      return [t.s,t.o,rs?rs.o:""]});
+    return {h:["?product","?constraint","?reason"],r:rows,note:"④の「除外された候補」は、このクエリの結果をそのまま表示しています。"}}}];
+function renderKGQueries(){
+  $("kgQBtns").innerHTML=QUERIES.map((q,i)=>`<button class="btn s" onclick="runQ(${i})">${q.n}</button>`).join("");
+  runQ(0);
+}
+function runQ(i){
+  const q=QUERIES[i],res=q.run();
+  $("kgSparql").textContent=q.q;
+  $("kgQRes").innerHTML=`<thead><tr>${res.h.map(h=>`<th>${h}</th>`).join("")}</tr></thead>
+   <tbody>${res.r.length?res.r.map(r=>`<tr>${r.map(c=>`<td class="trp">${c}</td>`).join("")}</tr>`).join("")
+     :`<tr><td colspan="${res.h.length}" style="color:var(--sub)">該当なし（0 件）</td></tr>`}</tbody>`;
+  const noteId="kgQNote"; let el=$(noteId);
+  if(!el){el=document.createElement("div");el.id=noteId;el.style.cssText="font-size:11.5px;color:var(--sub);margin-top:9px";
+    $("kgQRes").parentElement.after(el);}
+  el.innerHTML=`<b>${res.r.length} 件</b>　${res.note}`;
 }
 
 renderCustomer();
