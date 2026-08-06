@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WealthSignal AI — 資産形成コンサルティング支援（モック）</title>
+<style>
+:root{
+  --g:#00a040; --g-d:#00722d; --g-l:#e9f6ee; --g-l2:#f3faf6;
+  --ink:#14181a; --sub:#5f6f68; --line:#dfe6e2; --bg:#f2f6f4; --card:#fff;
+  --warn:#c77700; --red:#d0452b; --blue:#1f6fb2; --purple:#6b4fbb;
+  --sh:0 1px 2px rgba(20,40,30,.06),0 4px 14px rgba(20,40,30,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,system-ui,sans-serif;
+  font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--g-d)}
+h1,h2,h3,h4{margin:0;font-weight:700;letter-spacing:.01em}
+
+/* ---------- header ---------- */
+.brandbar{background:#fff;border-bottom:1px solid var(--line);padding:10px 22px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:40}
+.logo{display:flex;align-items:center;gap:10px}
+.logo .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#0b7a5a,#00a040);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,160,64,.35)}
+.logo .mark svg{display:block}
+.logo .wm{font-weight:800;font-size:17px;letter-spacing:.06em;color:var(--g-d)}
+.logo .sub{font-size:10px;color:var(--sub);letter-spacing:.14em}
+.appname{border-left:1px solid var(--line);padding-left:14px;margin-left:4px}
+.appname .n{font-weight:700;font-size:15px}
+.appname .d{font-size:11px;color:var(--sub)}
+.mockflag{margin-left:auto;font-size:11px;background:#fff4e5;color:var(--warn);border:1px solid #f0d6a8;padding:3px 9px;border-radius:20px;font-weight:700}
+.user{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub)}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--g-l);color:var(--g-d);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 13px;font-size:12.5px;cursor:pointer;font-family:inherit;color:var(--ink);font-weight:600;white-space:nowrap}
+.btn:hover{background:var(--g-l2);border-color:#bcd9c8}
+.btn.p{background:var(--g);border-color:var(--g);color:#fff}
+.btn.p:hover{background:var(--g-d);border-color:var(--g-d)}
+.btn.s{font-size:11.5px;padding:5px 10px}
+
+/* ---------- context bar ---------- */
+.ctx{background:linear-gradient(135deg,#00693c,#00a040);color:#fff;padding:12px 22px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;position:sticky;top:55px;z-index:39}
+.ctx .who{display:flex;align-items:center;gap:12px}
+.ctx .ava{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.ctx .nm{font-size:17px;font-weight:700}
+.ctx .meta{font-size:11.5px;opacity:.9}
+.ctx .chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:20px;padding:3px 11px;font-size:11.5px;white-space:nowrap}
+.chip.hi{background:#fff;color:var(--g-d);font-weight:700;border-color:#fff}
+.ctx select{margin-left:auto;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:8px;padding:7px 10px;font-family:inherit;font-size:12.5px}
+.ctx select option{color:#14181a}
+
+/* ---------- tabs ---------- */
+.tabs{background:#fff;border-bottom:1px solid var(--line);display:flex;gap:2px;padding:0 14px;overflow-x:auto;position:sticky;top:122px;z-index:38}
+.tab{padding:12px 15px;font-size:13px;cursor:pointer;border-bottom:3px solid transparent;color:var(--sub);white-space:nowrap;font-weight:600;display:flex;align-items:center;gap:7px}
+.tab .no{width:19px;height:19px;border-radius:50%;background:var(--bg);color:var(--sub);font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.tab:hover{color:var(--ink);background:var(--g-l2)}
+.tab.on{color:var(--g-d);border-bottom-color:var(--g);background:var(--g-l2)}
+.tab.on .no{background:var(--g);color:#fff}
+
+.wrap{padding:20px 22px 70px;max-width:1500px;margin:0 auto}
+.panel{display:none}
+.panel.on{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* ---------- generic ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);padding:16px 18px;margin-bottom:16px}
+.card>h3{font-size:14px;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.card>h3 .tagai{background:var(--g-l);color:var(--g-d);font-size:10.5px;padding:2px 7px;border-radius:5px;font-weight:700;letter-spacing:.04em}
+.card .cap{font-size:11.5px;color:var(--sub);margin-bottom:12px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)} .g5{grid-template-columns:repeat(5,1fr)}
+.g21{grid-template-columns:2fr 1fr} .g12{grid-template-columns:1fr 2fr}
+@media(max-width:1150px){.g4,.g5{grid-template-columns:repeat(2,1fr)}.g3,.g21,.g12,.g2{grid-template-columns:1fr}}
+.sechead{display:flex;align-items:center;gap:10px;margin:2px 0 14px}
+.sechead h2{font-size:17px}
+.sechead .d{font-size:12px;color:var(--sub)}
+
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;font-size:11px;color:var(--sub);font-weight:700;padding:8px 10px;border-bottom:1.5px solid var(--line);white-space:nowrap;letter-spacing:.03em}
+td{padding:9px 10px;border-bottom:1px solid #eef2f0;vertical-align:middle}
+tbody tr:hover{background:var(--g-l2)}
+tr.clk{cursor:pointer}
+.tblwrap{overflow-x:auto}
+
+.badge{display:inline-block;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:700;white-space:nowrap}
+.b-hi{background:#fdeceb;color:var(--red)} .b-mid{background:#fff4e2;color:var(--warn)}
+.b-lo{background:#eef4f9;color:var(--blue)} .b-ok{background:var(--g-l);color:var(--g-d)}
+.b-gray{background:#f0f2f1;color:var(--sub)} .b-pp{background:#f1ecfb;color:var(--purple)}
+
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--sh)}
+.kpi .l{font-size:11.5px;color:var(--sub)}
+.kpi .v{font-size:26px;font-weight:800;line-height:1.25;letter-spacing:-.01em}
+.kpi .v small{font-size:13px;font-weight:700;margin-left:2px}
+.kpi .t{font-size:11px;color:var(--g-d);font-weight:700}
+.kpi .t.dn{color:var(--red)}
+
+.meter{height:7px;background:#edf1ef;border-radius:5px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--g);border-radius:5px}
+.meter.warn i{background:var(--warn)} .meter.red i{background:var(--red)} .meter.blue i{background:var(--blue)}
+
+.ai{background:linear-gradient(135deg,#f0faf4,#f7fbf9);border:1px solid #cfe8da;border-left:4px solid var(--g);border-radius:10px;padding:13px 15px}
+.ai .h{font-size:11.5px;color:var(--g-d);font-weight:800;display:flex;align-items:center;gap:6px;margin-bottom:5px;letter-spacing:.03em}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 0 3px rgba(0,160,64,.16)}
+
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:12.5px}
+.kv dt{color:var(--sub);white-space:nowrap} .kv dd{margin:0;font-weight:600}
+
+.link{color:var(--g-d);font-weight:700;cursor:pointer;font-size:12px;text-decoration:none;border-bottom:1px dotted var(--g)}
+.link:hover{background:var(--g-l)}
+.xlink{display:inline-flex;align-items:center;gap:5px;background:var(--g-l);border:1px solid #bfe0cc;color:var(--g-d);border-radius:7px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer}
+.xlink:hover{background:#d8f0e2}
+.xlink::before{content:"→";font-weight:800}
+
+/* timeline */
+.tl{position:relative;padding-left:22px}
+.tl::before{content:"";position:absolute;left:6px;top:5px;bottom:5px;width:2px;background:var(--line)}
+.tl .it{position:relative;padding:0 0 15px 4px}
+.tl .it::before{content:"";position:absolute;left:-20px;top:5px;width:11px;height:11px;border-radius:50%;background:#fff;border:2.5px solid var(--g)}
+.tl .it.w::before{border-color:var(--warn)} .tl .it.b::before{border-color:var(--blue)}
+.tl .dt{font-size:11px;color:var(--sub)}
+.tl .ti{font-weight:700;font-size:13px}
+.tl .de{font-size:11.5px;color:var(--sub)}
+
+/* ontology graph */
+#graph{width:100%;overflow-x:auto;background:linear-gradient(180deg,#fbfdfc,#f7faf8);border:1px solid var(--line);border-radius:10px}
+.nd rect{fill:#fff;stroke:#cfdad4;stroke-width:1.4;rx:9;transition:.15s}
+.nd:hover rect{stroke:var(--g);stroke-width:2.2}
+.nd text{font-size:11.5px;fill:var(--ink);font-weight:700}
+.nd .t2{font-size:10px;fill:var(--sub);font-weight:500}
+.nd.sig rect{fill:#f4f8fb;stroke:#b9d3e6} .nd.evt rect{fill:#eaf7ef;stroke:var(--g);stroke-width:2.4}
+.nd.der rect{fill:#fdf6ea;stroke:#e8c98d} .nd.need rect{fill:#f4efFC;stroke:#c9b6ee}
+.nd.prd rect{fill:#eaf7ef;stroke:#8dcfa5}
+.nd.dim{opacity:.2} .edge.dim{opacity:.07}
+.nd.sel rect{stroke:var(--g-d);stroke-width:3;filter:drop-shadow(0 2px 6px rgba(0,160,64,.35))}
+.edge path{fill:none;stroke:#b9c6bf;stroke-width:1.6}
+.edge.hl path{stroke:var(--g);stroke-width:2.8}
+.edge text{font-size:9.5px;fill:#8b9a93;font-weight:600}
+.edge.hl text{fill:var(--g-d)}
+.collbl{font-size:10.5px;fill:#8b9a93;font-weight:800;letter-spacing:.1em}
+.lgd{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--sub);margin-top:10px}
+.lgd i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1.4px solid}
+
+/* rec card */
+.rec{border:1px solid var(--line);border-radius:11px;padding:14px 16px;background:#fff;box-shadow:var(--sh);display:flex;flex-direction:column;gap:9px}
+.rec.top{border-color:var(--g);box-shadow:0 0 0 3px rgba(0,160,64,.09),var(--sh)}
+.rec .rh{display:flex;align-items:flex-start;gap:10px}
+.rec .rank{width:24px;height:24px;border-radius:7px;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex:none}
+.rec .rt{font-size:14.5px;font-weight:700;line-height:1.4}
+.rec .why{background:var(--g-l2);border-radius:8px;padding:9px 11px;font-size:12px;border:1px solid #e2efe8}
+.rec .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;font-size:11px}
+.rec .stats div{background:#f7faf8;border-radius:7px;padding:6px 8px}
+.rec .stats b{display:block;font-size:14px}
+.rec .acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:2px}
+
+/* contribution bars */
+.contrib{display:grid;grid-template-columns:1fr 46% auto;gap:4px 10px;align-items:center;font-size:12px}
+.cbar{height:14px;position:relative;background:#f4f6f5;border-radius:3px}
+.cbar i{position:absolute;top:0;bottom:0;border-radius:3px}
+.cbar i.p{background:var(--g);left:50%} .cbar i.n{background:var(--red);right:50%}
+.cbar::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#c9d2ce}
+
+.warnbox{background:#fffaf0;border:1px solid #f0dcb0;border-left:4px solid var(--warn);border-radius:9px;padding:12px 14px}
+.warnbox .h{font-weight:800;color:var(--warn);font-size:12px;margin-bottom:6px}
+.okbox{background:var(--g-l2);border:1px solid #cfe8da;border-left:4px solid var(--g);border-radius:9px;padding:12px 14px}
+
+.script{background:#fbfdfc;border:1px solid var(--line);border-radius:9px;padding:12px 14px;font-size:12.5px}
+.script .sp{color:var(--g-d);font-weight:800;font-size:11px;letter-spacing:.05em}
+.chkl{list-style:none;padding:0;margin:0;font-size:12.5px}
+.chkl li{padding:7px 0;border-bottom:1px dashed #e6ece9;display:flex;gap:9px;align-items:flex-start}
+.chkl li:last-child{border:none}
+.chkl input{margin-top:3px;accent-color:var(--g)}
+
+/* copilot */
+#cop{position:fixed;top:0;right:0;bottom:0;width:380px;background:#fff;border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(20,40,30,.12);transform:translateX(100%);transition:.25s;z-index:60;display:flex;flex-direction:column}
+#cop.on{transform:none}
+#cop .ch{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px;background:linear-gradient(135deg,#00693c,#00a040);color:#fff}
+#cop .cb{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:11px}
+.msg{max-width:92%;padding:9px 12px;border-radius:11px;font-size:12.5px}
+.msg.u{align-self:flex-end;background:var(--g-l);border:1px solid #cfe8da}
+.msg.a{align-self:flex-start;background:#f6f8f7;border:1px solid var(--line)}
+.msg.a b{color:var(--g-d)}
+#cop .cf{border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:7px}
+#cop .cf input{flex:1;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-family:inherit;font-size:12.5px}
+.sug{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px}
+.sug span{border:1px solid var(--line);border-radius:15px;padding:4px 10px;font-size:11px;cursor:pointer;color:var(--sub)}
+.sug span:hover{background:var(--g-l);color:var(--g-d);border-color:#bfe0cc}
+#copbtn{position:fixed;right:22px;bottom:22px;z-index:50;background:var(--g);color:#fff;border:none;border-radius:26px;padding:12px 20px;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 6px 20px rgba(0,160,64,.4);font-family:inherit}
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--sub);background:#fff;border:1px dashed var(--line);border-radius:9px;padding:8px 12px;margin-bottom:16px}
+.flow b{color:var(--g-d)}
+.flow .st{padding:2px 8px;border-radius:14px;background:#f4f7f5}
+.flow .st.on{background:var(--g);color:#fff;font-weight:700}
+.foot{font-size:11px;color:var(--sub);text-align:center;padding:24px 0 8px}
+</style>
+</head>
+<body>
+
+<div class="brandbar">
+  <div class="logo">
+    <div class="mark"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M3 16c3.6 0 5.4-3 8-3s3.4 3 7 3v3c-3.6 0-4.4-2-7-2s-4.4 2-8 2z" fill="#fff" opacity=".95"/><path d="M3 9c3.6 0 5.4-3 8-3s3.4 3 7 3v3c-3.6 0-4.4-2-7-2s-4.4 2-8 2z" fill="#fff" opacity=".65"/></svg></div>
+    <div><div class="wm">SMBC</div><div class="sub">RETAIL MARKETING</div></div>
+  </div>
+  <div class="appname"><div class="n">WealthSignal AI</div><div class="d">ライフイベント兆候検知 × オントロジー資産形成提案</div></div>
+  <div class="mockflag">MOCK ／ 全データ・ロゴはサンプル（架空）</div>
+  <div class="user"><span>リテールマーケティング部　資産形成コンサルティング</span><div class="avatar">中村</div></div>
+</div>
+
+<div class="ctx">
+  <div class="who">
+    <div class="ava" id="cAva">佐藤</div>
+    <div>
+      <div class="nm" id="cName">佐藤 玲奈 <span style="font-size:12px;font-weight:400;opacity:.85" id="cKana">サトウ レナ</span></div>
+      <div class="meta" id="cMeta"></div>
+    </div>
+  </div>
+  <div class="chips" id="cChips"></div>
+  <select id="cSel" onchange="selectCustomer(this.value)"></select>
+</div>
+
+<div class="tabs" id="tabs"></div>
+
+<div class="wrap">
+
+<!-- ===================== TAB 1 ===================== -->
+<div class="panel on" id="p1">
+  <div class="flow"><b>業務フロー</b>
+    <span class="st on">① 兆候を知る</span>→<span class="st">② 顧客を理解</span>→<span class="st">③ 根拠を辿る</span>→<span class="st">④ 提案する</span>→<span class="st">⑤ 裏付ける</span>→<span class="st">⑥ 面談する</span>
+  </div>
+  <div class="grid g5" style="margin-bottom:16px">
+    <div class="kpi"><div class="l">本日の兆候検知</div><div class="v">128<small>件</small></div><div class="t">前日比 +14</div></div>
+    <div class="kpi"><div class="l">要対応（期限あり）</div><div class="v" style="color:var(--red)">24<small>件</small></div><div class="t dn">うち期限3日以内 7件</div></div>
+    <div class="kpi"><div class="l">今月の提案受諾率</div><div class="v">38<small>%</small></div><div class="t">従来運用 21% → +17pt</div></div>
+    <div class="kpi"><div class="l">面談化率</div><div class="v">46<small>%</small></div><div class="t">前月比 +6pt</div></div>
+    <div class="kpi"><div class="l">資産形成AUM純増（当月）</div><div class="v">8.4<small>億円</small></div><div class="t">目標比 112%</div></div>
+  </div>
+
+  <div class="card">
+    <div class="ai">
+      <div class="h"><span class="dot"></span>AI デイリーサマリ　<span style="font-weight:500;color:var(--sub);letter-spacing:0">2026/08/06 08:45 更新</span></div>
+      本日の要対応24件のうち、ライフイベント確度80%以上は<b>5件</b>です。最優先は<b>佐藤 玲奈 様（32歳・「結婚」確度87%）</b>。
+      賃貸更新月まで残り3ヶ月で、住宅取得検討の初動タイミングに入っています。次点は田中 悠真 様（学資保険満期まで4ヶ月、再配分の意思決定期限が近い）。
+      なお山本 健一 様は退職金試算ページを直近2週で5回閲覧しており、<b>顧客側の検討が既に始まっている</b>可能性が高い状態です。
+    </div>
+  </div>
+
+  <div class="grid g21">
+    <div class="card">
+      <h3>兆候アラート一覧 <span class="tagai">AI 優先度順</span></h3>
+      <div class="cap">行をクリックすると顧客が選択され、②顧客360° に移動します。</div>
+      <div class="tblwrap">
+      <table>
+        <thead><tr><th>優先</th><th>顧客</th><th>属性</th><th>検知シグナル</th><th>推定ライフイベント</th><th>確度</th><th>推奨アクション</th><th>推奨期限</th></tr></thead>
+        <tbody id="alertRows"></tbody>
+      </table>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>兆候カテゴリ分布（当月）</h3>
+        <div class="cap">検知件数 / 提案受諾率</div>
+        <div id="dist"></div>
+      </div>
+      <div class="card">
+        <h3>検知エンジン稼働状況</h3>
+        <dl class="kv">
+          <dt>スキャン対象</dt><dd>1,284,530 顧客</dd>
+          <dt>シグナル定義</dt><dd>142 種</dd>
+          <dt>オントロジー</dt><dd>v3.2（クラス 68 / 関係 21 / ルール 214）</dd>
+          <dt>推論モデル</dt><dd>lifeevent-gbdt v8.1（2026-07-20 学習）</dd>
+          <dt>最終バッチ</dt><dd>2026-08-06 05:00 完了</dd>
+          <dt>人手承認待ち</dt><dd><span class="badge b-mid">3 件</span></dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== TAB 2 ===================== -->
+<div class="panel" id="p2">
+  <div class="flow"><b>業務フロー</b>
+    <span class="st">① 兆候を知る</span>→<span class="st on">② 顧客を理解</span>→<span class="st">③ 根拠を辿る</span>→<span class="st">④ 提案する</span>→<span class="st">⑤ 裏付ける</span>→<span class="st">⑥ 面談する</span>
+  </div>
+  <div class="grid g21">
+    <div>
+      <div class="card" id="evtCard"></div>
+      <div class="card">
+        <h3>兆候タイムライン <span class="tagai">シグナル観測</span></h3>
+        <div class="cap">Olive決済・口座・アプリ行動・契約情報から観測されたシグナル（直近120日）</div>
+        <div class="tl" id="tl"></div>
+      </div>
+      <div class="card">
+        <h3>派生ライフイベント予測 <span class="tagai">オントロジー推論</span></h3>
+        <div class="cap">検知イベントから <code>precedes</code> 関係で連鎖する将来イベント。時期は類似コホートの中央値。</div>
+        <div class="tblwrap"><table><thead><tr><th>派生イベント</th><th>想定時期</th><th>発生確率</th><th>意味するもの</th></tr></thead><tbody id="derRows"></tbody></table></div>
+      </div>
+    </div>
+    <div>
+      <div class="card"><h3>プロフィール</h3><dl class="kv" id="prof"></dl></div>
+      <div class="card"><h3>資産・取引サマリ</h3><div id="assets"></div></div>
+      <div class="card"><h3>コンタクト履歴</h3><div id="hist"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== TAB 3 ===================== -->
+<div class="panel" id="p3">
+  <div class="flow"><b>業務フロー</b>
+    <span class="st">① 兆候を知る</span>→<span class="st">② 顧客を理解</span>→<span class="st on">③ 根拠を辿る</span>→<span class="st">④ 提案する</span>→<span class="st">⑤ 裏付ける</span>→<span class="st">⑥ 面談する</span>
+  </div>
+  <div class="card">
+    <h3>ライフイベント推論グラフ <span class="tagai">ONTOLOGY</span></h3>
+    <div class="cap">
+      シグナル → ライフイベント → 派生イベント → 金融ニーズ → 商品・施策。ノードをクリックすると定義・出所・推論ルールが表示され、その経路だけが強調されます。
+      <span class="link" onclick="renderGraph(null)">全体表示に戻す</span>
+    </div>
+    <div id="graph"></div>
+    <div class="lgd">
+      <span><i style="background:#f4f8fb;border-color:#b9d3e6"></i>Signal（観測シグナル）</span>
+      <span><i style="background:#eaf7ef;border-color:#00a040"></i>LifeEvent（検知イベント）</span>
+      <span><i style="background:#fdf6ea;border-color:#e8c98d"></i>派生 LifeEvent / LifeStage</span>
+      <span><i style="background:#f4efFC;border-color:#c9b6ee"></i>FinancialNeed（金融ニーズ）</span>
+      <span><i style="background:#eaf7ef;border-color:#8dcfa5"></i>Product（商品・施策）</span>
+    </div>
+  </div>
+  <div class="grid g12">
+    <div class="card" id="nodeDetail"></div>
+    <div>
+      <div class="card">
+        <h3>適用された推論ルール</h3>
+        <div class="cap">決定的な業務知識（ルール）と確率モデルのハイブリッド推論。ルールはオントロジー側で一元管理され、全顧客・全チャネルに伝播します。</div>
+        <div class="tblwrap"><table><thead><tr><th>ルール</th><th>条件</th><th>帰結</th><th>種別</th></tr></thead><tbody id="ruleRows"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h3>オントロジー・スキーマ（抜粋）</h3>
+        <div class="cap">個社の推論はこの共通スキーマの上に構築されます。商品改定・制度改正はスキーマ側の更新で全顧客に反映されます。</div>
+        <div class="grid g2">
+          <div>
+            <div style="font-size:11.5px;font-weight:800;color:var(--sub);margin-bottom:6px">クラス階層</div>
+<pre style="font-size:11px;background:#fbfdfc;border:1px solid var(--line);border-radius:8px;padding:11px;overflow-x:auto;margin:0;line-height:1.7">Person
+ ├ Household（世帯）
+ └ Customer（Oliveランク/リスク許容度/投資経験）
+Signal
+ ├ TransactionSignal（決済）
+ ├ BehaviorSignal（アプリ行動）
+ ├ AccountSignal（入出金・残高）
+ └ ContractSignal（契約・満期）
+LifeEvent（結婚/出産/入学/転職/住宅/退職/介護/相続）
+LifeStage（単身形成期…出口期）
+FinancialNeed（流動性/目的資金/保障/借入/税制/承継）
+Product（預金/投信/NISA/iDeCo/保険/ローン/信託）
+Constraint（適合性/投資可能額/制度上限）</pre>
+          </div>
+          <div>
+            <div style="font-size:11.5px;font-weight:800;color:var(--sub);margin-bottom:6px">関係（プロパティ）</div>
+<pre style="font-size:11px;background:#fbfdfc;border:1px solid var(--line);border-radius:8px;padding:11px;overflow-x:auto;margin:0;line-height:1.7">Customer  ─hasSignal→     Signal
+Signal    ─indicates→     LifeEvent   [weight]
+LifeEvent ─precedes→      LifeEvent   [lead, prob]
+LifeEvent ─entails→       LifeStage
+LifeEvent ─requires→      FinancialNeed [amount, horizon]
+Need      ─satisfiedBy→   Product     [fitScore]
+Product   ─conflictsWith→ Product
+Product   ─restrictedBy→  Constraint
+Customer  ─eligibleFor→   Product</pre>
+            <div class="okbox" style="margin-top:11px;font-size:11.5px">
+              <b>なぜオントロジーか：</b>確率値だけのレコメンドは顧客に説明できません。意味のある経路として辿れることで、担当者は「なぜあなたに」を自分の言葉で語れます。
+              また生成AIのトークスクリプトを実在ノードにグラウンディングし、存在しない商品や根拠を語らせません。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== TAB 4 ===================== -->
+<div class="panel" id="p4">
+  <div class="flow"><b>業務フロー</b>
+    <span class="st">① 兆候を知る</span>→<span class="st">② 顧客を理解</span>→<span class="st">③ 根拠を辿る</span>→<span class="st on">④ 提案する</span>→<span class="st">⑤ 裏付ける</span>→<span class="st">⑥ 面談する</span>
+  </div>
+  <div class="card">
+    <div class="ai"><div class="h"><span class="dot"></span>AI 提案サマリ</div><span id="recSummary"></span></div>
+  </div>
+  <div class="sechead"><h2>提案レコメンド</h2><div class="d">顧客便益・適合性・受諾確率・収益性の多目的最適化。適合性に反する候補は自動除外し、除外理由も開示します。</div></div>
+  <div class="grid g2" id="recs" style="margin-bottom:16px"></div>
+
+  <div class="grid g21">
+    <div class="card">
+      <h3>資産形成シミュレーション <span class="tagai">目標達成確度</span></h3>
+      <div class="cap" id="simCap"></div>
+      <div id="simChart"></div>
+      <div class="grid g3" style="margin-top:12px">
+        <div class="kpi"><div class="l">現状維持での目標達成確度</div><div class="v" id="simA" style="color:var(--red)"></div></div>
+        <div class="kpi"><div class="l">提案採用での目標達成確度</div><div class="v" id="simB" style="color:var(--g-d)"></div></div>
+        <div class="kpi"><div class="l">目標時点の期待差額</div><div class="v" id="simC"></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="card"><h3>ポートフォリオ Before / After</h3><div id="pf"></div></div>
+      <div class="card">
+        <h3>除外された候補 <span class="tagai">制約充足</span></h3>
+        <div class="cap">適合性・制度・重複により提案から外した候補と、その理由。</div>
+        <div id="excl"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== TAB 5 ===================== -->
+<div class="panel" id="p5">
+  <div class="flow"><b>業務フロー</b>
+    <span class="st">① 兆候を知る</span>→<span class="st">② 顧客を理解</span>→<span class="st">③ 根拠を辿る</span>→<span class="st">④ 提案する</span>→<span class="st on">⑤ 裏付ける</span>→<span class="st">⑥ 面談する</span>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>確度の内訳 <span class="tagai">寄与度</span></h3>
+      <div class="cap">推定確度に対する各シグナルの寄与（緑＝押し上げ／赤＝押し下げ）。</div>
+      <div class="contrib" id="contrib"></div>
+    </div>
+    <div class="card">
+      <h3>類似コホート統計</h3>
+      <div class="cap" id="cohortCap"></div>
+      <div id="cohort"></div>
+    </div>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>類似提案の実績</h3>
+      <div class="cap">同型のライフイベント起点提案について、過去12ヶ月の実績。</div>
+      <div class="tblwrap"><table><thead><tr><th>提案タイプ</th><th>提示数</th><th>受諾率</th><th>平均預り資産増</th><th>12ヶ月後継続率</th></tr></thead><tbody id="caseRows"></tbody></table></div>
+    </div>
+    <div class="card">
+      <h3>データ出所と鮮度</h3>
+      <div class="cap">この提案が依拠するデータの取得元・更新頻度・最終更新。</div>
+      <div class="tblwrap"><table><thead><tr><th>データ</th><th>出所</th><th>更新頻度</th><th>最終更新</th><th>同意区分</th></tr></thead><tbody id="srcRows"></tbody></table></div>
+    </div>
+  </div>
+  <div class="grid g21">
+    <div class="card">
+      <h3>反証・不確実性 <span class="tagai">AIが確信できていない点</span></h3>
+      <div class="cap">AIが把握できていない事項を隠さず開示し、そのまま面談での確認質問に変換します。</div>
+      <div id="counter"></div>
+    </div>
+    <div class="card">
+      <h3>モデル・ガバナンス</h3>
+      <dl class="kv" id="gov"></dl>
+      <div class="warnbox" style="margin-top:12px;font-size:11.5px">
+        <div class="h">人間の最終判断が必要です</div>
+        AIの出力は提案候補と根拠までです。最終的な提案内容と適合性の判断は担当者が行い、承認記録が残ります。AI単独で顧客に提案が届く経路はありません。
+      </div>
+    </div>
+  </div>
+  <div style="text-align:right"><button class="btn p" onclick="go(6)">根拠を確認した　→　⑥ 面談準備へ進む</button></div>
+</div>
+
+<!-- ===================== TAB 6 ===================== -->
+<div class="panel" id="p6">
+  <div class="flow"><b>業務フロー</b>
+    <span class="st">① 兆候を知る</span>→<span class="st">② 顧客を理解</span>→<span class="st">③ 根拠を辿る</span>→<span class="st">④ 提案する</span>→<span class="st">⑤ 裏付ける</span>→<span class="st on">⑥ 面談する</span>
+  </div>
+  <div class="grid g21">
+    <div>
+      <div class="card">
+        <h3>面談アジェンダ（30分） <span class="tagai">AI 生成</span></h3>
+        <div class="cap">オントロジー上の実在ノード・実在商品にグラウンディングして生成。存在しない根拠は含まれません。</div>
+        <div class="tl" id="agenda"></div>
+      </div>
+      <div class="card">
+        <h3>トークスクリプト <span class="tagai">AI 生成</span></h3>
+        <div id="talk"></div>
+      </div>
+      <div class="card">
+        <h3>想定される反論と応答</h3>
+        <div id="obj"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card"><h3>ヒアリング質問（反証事項の確認）</h3><ul class="chkl" id="quest"></ul></div>
+      <div class="card"><h3>提示資料チェックリスト</h3><ul class="chkl" id="mats"></ul></div>
+      <div class="card"><h3>コンプライアンス・適合性確認</h3><ul class="chkl" id="comp"></ul></div>
+      <div class="card">
+        <h3>次アクション <span class="tagai">自動タスク化</span></h3>
+        <div class="tblwrap"><table><thead><tr><th>タスク</th><th>期限</th><th>担当</th></tr></thead><tbody id="acts"></tbody></table></div>
+        <div style="margin-top:10px;display:flex;gap:7px;flex-wrap:wrap">
+          <button class="btn p">面談案内を送信</button><button class="btn">顧客向け資料を出力</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>面談後フィードバック <span class="tagai">学習ループ</span></h3>
+        <div class="cap">結果と理由を登録すると、オントロジーの制約とモデルの重みに還流し、次回以降のレコメンド精度が上がります。</div>
+        <div style="display:flex;gap:7px;margin-bottom:9px"><button class="btn p s">受諾</button><button class="btn s">保留</button><button class="btn s">不受諾</button></div>
+        <select style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;font-family:inherit;font-size:12.5px">
+          <option>理由を選択（例：勤務先の団体保険に加入済み）</option><option>他行で同種商品を契約済み</option>
+          <option>時期尚早・検討段階</option><option>投資リスクへの不安</option><option>推定ライフイベントが事実と異なる</option>
+        </select>
+        <div class="okbox" style="margin-top:10px;font-size:11.5px">
+          例：「勤務先の団体保険に加入済み」を登録すると <code>Customer ─restrictedBy→ 団体保障あり</code> がオントロジーに追加され、以後この顧客に保険提案は出ません。同時に同属性セグメントのモデル重みも更新されます。
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="foot">WealthSignal AI（モック）／ 表示されている顧客情報・数値・レコメンド結果・統計はすべて架空のサンプルです。ロゴはモック用の代替表現です。</div>
+</div>
+
+<button id="copbtn" onclick="document.getElementById('cop').classList.toggle('on')">AI コパイロット</button>
+<div id="cop">
+  <div class="ch"><span class="dot" style="background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.3)"></span><b style="flex:1">AI コパイロット</b>
+    <span style="cursor:pointer;font-size:18px" onclick="document.getElementById('cop').classList.remove('on')">×</span></div>
+  <div class="cb" id="copBody"></div>
+  <div class="sug" id="copSug"></div>
+  <div class="cf"><input id="copIn" placeholder="この顧客について質問…" onkeydown="if(event.key==='Enter')ask(this.value)"><button class="btn p" onclick="ask(document.getElementById('copIn').value)">送信</button></div>
+</div>
+
+<script>
+/* =========================================================
+   サンプルデータ（すべて架空）
+   ========================================================= */
+const TABS=["兆候ダッシュボード","顧客360°","ライフイベント推論","提案レコメンド","根拠・エビデンス","面談準備・アクション"];
+
+const DATA=[
+{
+ id:"c1",name:"佐藤 玲奈",kana:"サトウ レナ",age:32,gender:"女性",family:"独身（パートナーあり）",job:"IT企業 プロダクトマネージャー",
+ income:"780万円",tenure:"10年",rank:"Olive ゴールド",risk:"やや積極（投資経験3年）",channel:"アプリ中心（週4.2回）",area:"東京都 世田谷区（賃貸）",
+ prio:"最優先",
+ assets:{deposit:3800000,fund:400000,insure:"医療保険のみ（死亡保障なし）",loan:"なし",share:"当行シェア推定 62%",nisa:"つみたて投資枠 月3万円・年間枠消化 24%"},
+ pf:[["円預金",90,68],["投資信託",10,26],["その他",0,6]],
+ event:{label:"結婚",conf:87,timing:"2026年11月 ±2ヶ月",stage:"単身形成期 → 世帯形成期 へ移行",
+   note:"ブライダル関連決済とパートナー宛の定額送金開始が同時期に観測され、賃貸更新月（2026年10月）が接近しています。"},
+ signals:[
+  {id:"s1",date:"2026-05-12",label:"ブライダル関連加盟店 決済",src:"カード決済（Oliveクレジット）",detail:"¥385,000／挙式場と推定（加盟店カテゴリ 7277）",w:31,type:"TransactionSignal",kind:""},
+  {id:"s2",date:"2026-06-03",label:"ジュエリー店 決済",src:"カード決済（Oliveクレジット）",detail:"¥240,000／同一商圏・高単価",w:18,type:"TransactionSignal",kind:""},
+  {id:"s3",date:"2026-06-20",label:"対個人 定額送金の新規開始",src:"口座取引（Olive口座）",detail:"¥80,000／月・同一先へ2ヶ月連続",w:22,type:"AccountSignal",kind:"b"},
+  {id:"s4",date:"2026-07-15",label:"住宅ローンシミュレータ 利用",src:"Oliveアプリ行動ログ",detail:"直近30日で3回・借入可能額算出まで到達",w:16,type:"BehaviorSignal",kind:"b"},
+  {id:"s5",date:"2026-07-28",label:"賃貸契約 更新月の接近",src:"口座引落・契約情報",detail:"更新月 2026年10月（残り3ヶ月）",w:11,type:"ContractSignal",kind:"w"},
+  {id:"s6",date:"2026-04-25",label:"給与振込額の増加（+8%）",src:"口座取引",detail:"月次手取り +48,000円・3ヶ月継続",w:7,type:"AccountSignal",kind:""}],
+ derived:[
+  {id:"d1",label:"住宅取得",lead:"+14ヶ月（2027年末頃）",prob:62,note:"頭金・借入余力の設計が必要。Olive経由の事前審査で金利優遇の対象。"},
+  {id:"d2",label:"第一子誕生",lead:"+26ヶ月（2028年後半）",prob:48,note:"教育資金の長期積立と、世帯の保障見直しが必要になる。"},
+  {id:"d3",label:"世帯形成期への移行",lead:"即時",prob:87,note:"家計が個人単位から世帯単位へ。NISA枠も世帯合算で最適化余地。"}],
+ needs:[
+  {id:"n1",label:"住宅頭金の形成",sub:"700万円 / 36ヶ月",from:["d1"]},
+  {id:"n2",label:"結婚関連支出の流動性確保",sub:"250万円 / 6ヶ月",from:["e0"]},
+  {id:"n3",label:"世帯でのNISA枠最適化",sub:"非課税枠の余剰 76%",from:["d3"]},
+  {id:"n4",label:"保障の空白解消",sub:"死亡保障 0円",from:["d3","d2"]}],
+ prods:[
+  {id:"p1",label:"目的別つみたて＋短期債券型",sub:"住宅頭金プラン",needs:["n1"]},
+  {id:"p2",label:"円普通預金（生活防衛資金）",sub:"250万円を待機",needs:["n2"]},
+  {id:"p3",label:"NISA つみたて／成長投資枠",sub:"月3万→月7万",needs:["n3","n1"]},
+  {id:"p4",label:"住宅ローン事前審査（Olive優遇）",sub:"△0.15% 金利優遇",needs:["n1"]},
+  {id:"p5",label:"収入保障保険",sub:"団信との重複回避設計",needs:["n4"]}],
+ recs:[
+  {t:"住宅頭金プラン：眠っている預金380万円の役割を決める",need:"n1",prod:"p1",amount:"初期150万円 ＋ 月8万円",
+   why:"「結婚」（確度87%）から <code>precedes</code> で「住宅取得」（+14ヶ月・62%）を推論。頭金700万円を36ヶ月で形成するには、預金90%の現在配分では達成確度31%にとどまります。3年という期間に合わせ、株式100%型は制約ルール R-20 で除外しています。",
+   benefit:"目標達成確度 31% → 78%",aum:"+380万円",rev:"年 4.2万円",accept:74,risk:"低〜中（債券中心・期間3年）",fit:"適合（リスク許容度・投資経験と整合）"},
+  {t:"世帯NISA最適化：おふたりで非課税枠を設計し直す",need:"n3",prod:"p3",amount:"月3万円 → 月7万円",
+   why:"「世帯形成期への移行」から、個人単位の枠設計を世帯合算に切り替える余地。現在の年間枠消化は24%で、76%が未活用のまま失効します。パートナーが当行口座を開設すれば世帯で月12万円まで設計可能です。",
+   benefit:"20年後の非課税メリット 約212万円",aum:"+48万円/年",rev:"年 1.1万円",accept:58,risk:"中（長期・分散前提）",fit:"適合"},
+  {t:"住宅ローン事前審査の早期案内",need:"n1",prod:"p4",amount:"借入可能額 概算 5,800万円",
+   why:"アプリで借入可能額の算出まで到達済み（3回）。<b>顧客側の検討が既に始まっている</b>状態で、他行に先行される期間が最もリスクです。Olive連携により金利 △0.15% の優遇対象。",
+   benefit:"総返済額 約118万円の軽減",aum:"—",rev:"（ローン収益）",accept:41,risk:"—",fit:"適合（審査は別途）"},
+  {t:"保障の空白解消：収入保障保険の検討",need:"n4",prod:"p5",amount:"月額給付 15万円",
+   why:"死亡保障が現在0円。世帯形成により必要保障額が発生します。ただし住宅取得時の団体信用生命保険と重複するため、<b>団信を前提とした必要額の再計算を面談で行う</b>ことを推奨します。",
+   benefit:"必要保障額の充足",aum:"—",rev:"年 2.4万円",accept:29,risk:"—",fit:"要確認（勤務先の団体保険の有無を確認）"}],
+ excl:[["株式100%型ファンド","目標期間36ヶ月に対し元本毀損リスクが過大（ルール R-20）"],
+       ["外貨建一時払保険","リスク許容度・投資経験に対し複雑性が過大（適合性）"],
+       ["iDeCo 新規加入","住宅頭金という短期目的と流動性が競合（60歳まで引出不可）"]],
+ sim:{goal:7000000,goalLabel:"住宅頭金 700万円",years:3,start:4200000,mBase:30000,rBase:0.002,mPlan:80000,rPlan:0.028,a:"31%",b:"78%",c:"+218万円"},
+ evidence:{
+  contribs:[["ブライダル関連決済",31],["対個人 定額送金の開始",22],["住宅ローンシミュレータ利用",16],["ジュエリー店決済",18],["賃貸更新月の接近",11],["給与振込の増加",7],["家族口座の追加なし",-8],["住所変更の届出なし",-10]],
+  cohort:{name:"30代前半・都市部・共働き予備群・Olive ゴールド",n:"12,480",
+    stats:[["婚姻後18ヶ月以内の住宅ローン実行率",41],["同時期のNISA増額 受入率",34],["結婚シグナル検知後6ヶ月以内の来店率",52],["提案なしで自発的に相談する割合",13]]},
+  cases:[["結婚 → 頭金形成プラン","1,842件","38%","+286万円","91%"],
+         ["結婚 → NISA増額","2,104件","34%","+42万円/年","88%"],
+         ["結婚 → 住宅ローン事前審査","968件","41%","—","—"],
+         ["結婚 → 保険見直し","1,530件","19%","—","83%"]],
+  srcs:[["カード決済明細","勘定系／カード基幹","日次（D-0）","2026-08-06 05:00","マーケティング利用 同意済"],
+        ["口座入出金・残高","勘定系","日次（D-1）","2026-08-05 24:00","規約範囲内"],
+        ["Oliveアプリ行動ログ","デジタルチャネル基盤","リアルタイム","2026-08-06 08:41","アプリ利用規約 同意済"],
+        ["保有商品・契約情報","商品系","月次","2026-08-01","規約範囲内"],
+        ["住宅市場・地域相場","外部データ（統計）","月次","2026-07-31","外部公開データ"],
+        ["コホート統計","内部分析基盤（匿名加工）","四半期","2026-07-01","匿名加工情報"]],
+  counter:[["パートナーの口座が当行外のため、世帯収支・世帯資産が把握できていません。頭金700万円という前提は当行分のみからの推計です。","おふたりでの資金計画は、どのくらいのご予算感でお考えですか？"],
+           ["住宅取得の希望エリアが特定できていません。都内平均で試算しており、実際の必要頭金は±300万円の幅があります。","お住まいはどのエリアでお考えですか？"],
+           ["勤務先の団体保険・企業型DCの加入状況が不明です。保障・年金提案が重複する可能性があります。","勤務先の福利厚生で、保険や確定拠出年金はご利用されていますか？"],
+           ["「結婚」の推定が外れる可能性が13%あります。本人の申告前提の話法は避け、ライフプラン全般の切り口から入ってください。","今後3年で、大きな支出のご予定はありますか？"]],
+  gov:[["モデル","lifeevent-gbdt v8.1"],["最終学習","2026-07-20"],["オントロジー","v3.2（2026-07-28 更新）"],["説明手法","経路推論 ＋ 寄与度分解"],["精度（適合率/再現率）","0.78 / 0.64"],["人手承認","未承認（担当者確認待ち）"],["監査ログID","WS-20260806-004821"]]},
+ talk:{
+  agenda:[["0-3分","アイスブレイク／来店御礼","ライフイベントには直接触れない。近況を伺う形で入る。"],
+          ["3-10分","ライフプランのヒアリング","反証リストの4つの確認質問を自然に織り込む。"],
+          ["10-20分","現状の資産配分の共有","預金比率90%＝「役割が決まっていないお金」という提示。"],
+          ["20-27分","頭金プランとNISA最適化の提案","シミュレーション画面を提示。31%→78%の差分を軸に。"],
+          ["27-30分","次のステップの合意","事前審査の案内は本人の意向確認後に。"]],
+  opening:"本日はお時間をいただきありがとうございます。最近の資産運用のご状況を伺いながら、今後3年くらいで何かご予定があれば、それに合わせたお金の置き方をご一緒に整理できればと思っております。",
+  main:"現在、資産の約9割が円預金になっています。これは決して悪いことではないのですが、「使う時期が決まっているお金」と「まだ決まっていないお金」が同じ場所にある状態です。もし3年程度の間にまとまったご入用があるとすると、今の配分では準備が少し届かない可能性があります。逆に、目的と期間さえ決まれば、リスクを取りすぎずに達成確度を大きく上げる置き方があります。",
+  close:"本日すぐに何かをお決めいただく必要はありません。まずはご予定の輪郭が見えた段階で、この試算をアップデートしてお持ちします。",
+  objections:[["まだ具体的に決まっていないので…","はい、だからこそ今が一番選択肢の多いタイミングです。決まってから動くと、選べる手段が金利や時期に縛られてしまいます。今日は「決める」ではなく「選択肢を知っておく」でお考えください。"],
+              ["投資は元本が減るのが怖い","おっしゃる通りで、3年で使うお金を株式で持つことは私どももお勧めしません。今回は期間に合わせて、値動きを抑えた組み合わせをご提案しています。全額ではなく、預金の一部の役割を決める、というご提案です。"],
+              ["他行でも相談している","ぜひ比較なさってください。その上で、Olive をご利用いただいている分、住宅ローンの金利優遇や資産全体の見える化でお役に立てる部分があります。比較しやすいように条件を整理した資料をお出しします。"]],
+  quest:["今後3年ほどで、まとまったご支出のご予定はありますか？","将来お住まいをお考えの場合、エリアのご希望はありますか？",
+         "勤務先の福利厚生で、保険や確定拠出年金はご利用されていますか？","資産運用について、ご家族と一緒に考えたいというご意向はありますか？",
+         "当行以外でのお取引（証券・保険）はございますか？"],
+  mats:["資産形成シミュレーション（本画面から出力）","NISA制度のご案内（2026年度版）","目的別つみたてのご説明資料",
+        "住宅ローン金利プラン表（Olive優遇条件つき）","収入保障保険 パンフレット＋契約締結前交付書面"],
+  comp:["適合性確認：投資目的・投資経験・リスク許容度・財産の状況を面談で再確認","元本割れリスク・手数料（信託報酬）の説明と理解の確認",
+        "NISA制度上の注意点（損益通算不可・枠の再利用条件）の説明","保険提案時：他契約・団体保険との重複確認、意向把握記録の作成",
+        "推定ライフイベントに基づく話法は行わない（本人申告があるまで断定表現を使わない）","面談記録の当日中登録（AI提案の採否と理由を含む）"],
+  acts:[["面談日程の調整連絡（アプリメッセージ）","2026-08-08","中村"],["シミュレーション資料の作成・送付","2026-08-12","中村"],
+        ["住宅ローン事前審査のご案内（面談で意向確認後）","面談後","中村"],["パートナー様の口座開設のご案内","面談時","中村"],
+        ["面談記録とフィードバック登録","面談当日","中村"]]},
+ hist:[["2025-11-14","アプリ内提案","つみたてNISA 増額のご案内","不受諾（反応なし）"],
+       ["2025-06-02","来店","住宅財形についてのご相談","情報提供のみ"],
+       ["2024-09-20","電話","投資信託 定時定額の開始","受諾（月3万円）"]],
+ copilot:[["なぜこの顧客が最優先なの？","賃貸更新月（2026年10月）まで残り3ヶ月だからです。更新料を支払って2年契約を更新してしまうと、住宅取得の検討が実質2年後ろ倒しになります。<b>機会が閉じるまでの時間</b>が短いため、確度87%と合わせて最優先としています。"],
+          ["結婚の推定が外れていたら？","確度87%＝13%は外れます。そのため③のトークスクリプトは「ご結婚」に触れず、<b>今後3年の支出予定</b>という中立的な切り口で設計しています。⑤の反証リストにも明記しています。"],
+          ["保険提案の受諾率が低いのはなぜ？","類似コホートでの結婚起点の保険提案は受諾率19%と他提案より低位です。主因は勤務先の団体保険との重複で、面談での確認事項に含めています。"]]
+},
+{
+ id:"c2",name:"田中 悠真",kana:"タナカ ユウマ",age:41,gender:"男性",family:"既婚・子2人（6歳・3歳）",job:"精密機器メーカー 課長",
+ income:"950万円",tenure:"16年",rank:"Olive プラチナ",risk:"バランス型（投資経験8年）",channel:"アプリ＋店頭",area:"神奈川県 川崎市（持家・ローン返済中）",
+ prio:"高",
+ assets:{deposit:5200000,fund:6100000,insure:"学資保険（2026/12満期 300万円）／定期保険",loan:"住宅ローン 残高 2,480万円（2016年実行・固定1.35%）",share:"当行シェア推定 71%",nisa:"つみたて投資枠 月5万円・年間枠消化 40%"},
+ pf:[["円預金",46,68],["投資信託",54,26],["その他",0,6]],
+ event:{label:"第一子 小学校入学 ／ 教育費フェーズへの移行",conf:91,timing:"2027年4月（確定的）",stage:"世帯形成期 → 教育資金形成期",
+   note:"入学関連の決済に加え、学資保険が2026年12月に満期を迎えます。満期金300万円の再配分の意思決定期限が4ヶ月後に迫っています。"},
+ signals:[
+  {id:"s1",date:"2026-07-02",label:"学習机・学用品の決済",src:"カード決済（Oliveクレジット）",detail:"¥168,000／入学準備と推定",w:24,type:"TransactionSignal",kind:""},
+  {id:"s2",date:"2026-06-18",label:"学資保険 満期の接近",src:"契約情報",detail:"2026年12月満期・300万円（残り4ヶ月）",w:29,type:"ContractSignal",kind:"w"},
+  {id:"s3",date:"2026-07-20",label:"教育関連サブスク・学習塾の決済",src:"カード決済",detail:"月次 ¥22,000・新規開始",w:15,type:"TransactionSignal",kind:""},
+  {id:"s4",date:"2026-05-10",label:"住宅ローン借換シミュレータ 利用",src:"Oliveアプリ行動ログ",detail:"2回・返済10年経過",w:14,type:"BehaviorSignal",kind:"b"},
+  {id:"s5",date:"2026-06-10",label:"児童手当の入金継続",src:"口座取引",detail:"月 ¥25,000・全額滞留",w:9,type:"AccountSignal",kind:""}],
+ derived:[
+  {id:"d1",label:"中学受験の検討開始",lead:"+30ヶ月（2029年）",prob:55,note:"塾費用のピークは年間100万円規模。キャッシュフロー計画が必要。"},
+  {id:"d2",label:"住宅ローン借換",lead:"即時〜6ヶ月",prob:44,note:"実行から10年経過。金利環境の変化により見直し余地。"},
+  {id:"d3",label:"教育資金ピーク期",lead:"+12年（大学期）",prob:78,note:"長期の積立と、取り崩し設計の両方が必要。"}],
+ needs:[
+  {id:"n1",label:"教育資金の中期形成",sub:"1,000万円 / 12年",from:["d3"]},
+  {id:"n2",label:"満期金300万円の再配分",sub:"12月・意思決定期限",from:["e0"]},
+  {id:"n3",label:"返済負担の最適化",sub:"借換の損益分岐",from:["d2"]},
+  {id:"n4",label:"教育費ピークの流動性",sub:"年100万円規模",from:["d1"]}],
+ prods:[
+  {id:"p1",label:"NISA 成長投資枠 一括＋つみたて",sub:"満期金の再配分先",needs:["n2","n1"]},
+  {id:"p2",label:"バランス型ファンド（積立）",sub:"月5万→月8万",needs:["n1"]},
+  {id:"p3",label:"住宅ローン借換シミュレーション",sub:"金利プラン比較",needs:["n3"]},
+  {id:"p4",label:"目的別つみたて（教育費）",sub:"塾費用の待機資金",needs:["n4"]}],
+ recs:[
+  {t:"学資保険 満期金300万円の再配分：12月までに決める",need:"n2",prod:"p1",amount:"NISA成長投資枠 240万円 ＋ 待機 60万円",
+   why:"満期金は放置すると普通預金に滞留します（同コホートの63%が12ヶ月以上滞留）。大学入学まで12年あり、NISA成長投資枠での運用が制度上も有利です。ただし中学受験期（+30ヶ月・55%）の支出に備え、60万円は流動性を確保します。",
+   benefit:"12年後の期待差額 +186万円",aum:"+240万円",rev:"年 2.6万円",accept:67,risk:"中（長期分散）",fit:"適合"},
+  {t:"教育費フェーズに合わせた積立の増額",need:"n1",prod:"p2",amount:"月5万円 → 月8万円",
+   why:"児童手当が全額滞留（月2.5万円）しており、家計を圧迫せずに積立余力があります。教育資金1,000万円を12年で形成する設計です。",
+   benefit:"目標達成確度 52% → 81%",aum:"+36万円/年",rev:"年 0.9万円",accept:54,risk:"中",fit:"適合"},
+  {t:"住宅ローン借換の損益分岐シミュレーション",need:"n3",prod:"p3",amount:"残高 2,480万円",
+   why:"アプリで借換シミュレータを2回利用済み。返済10年経過で、諸費用を含めた損益分岐の提示が有効です。教育費ピークに向けて毎月返済額を下げる選択肢にもなります。",
+   benefit:"総返済額 約92万円の軽減（試算）",aum:"—",rev:"（ローン収益）",accept:44,risk:"—",fit:"適合（審査は別途）"}],
+ excl:[["ジュニアNISA","制度終了済み。世帯単位のNISA枠設計に振替"],
+       ["一時払終身保険","満期金の全額投入は流動性が不足（中学受験期の支出と競合）"]],
+ sim:{goal:10000000,goalLabel:"教育資金 1,000万円",years:12,start:6100000,mBase:50000,rBase:0.018,mPlan:80000,rPlan:0.035,a:"52%",b:"81%",c:"+186万円"},
+ evidence:{
+  contribs:[["学資保険 満期の接近",29],["学習机・学用品の決済",24],["教育関連サブスクの新規開始",15],["借換シミュレータ利用",14],["児童手当の滞留",9],["転居の兆候なし",-6]],
+  cohort:{name:"40代前半・子2人・持家ローンあり・Olive プラチナ",n:"18,940",
+    stats:[["学資保険満期金が12ヶ月以上滞留する割合",63],["満期時提案の受諾率",47],["入学期の積立増額 受入率",39],["借換相談への転換率",28]]},
+  cases:[["入学 → 満期金の再配分","2,610件","47%","+218万円","93%"],["入学 → 積立増額","3,120件","39%","+34万円/年","89%"],
+         ["入学 → 借換相談","1,240件","28%","—","—"],["入学 → 学資の追加","880件","12%","—","78%"]],
+  srcs:[["カード決済明細","勘定系／カード基幹","日次（D-0）","2026-08-06 05:00","マーケティング利用 同意済"],
+        ["契約・満期情報","商品系","月次","2026-08-01","規約範囲内"],
+        ["Oliveアプリ行動ログ","デジタルチャネル基盤","リアルタイム","2026-08-06 07:12","アプリ利用規約 同意済"],
+        ["住宅ローン残高・金利","融資系","日次（D-1）","2026-08-05 24:00","規約範囲内"],
+        ["コホート統計","内部分析基盤（匿名加工）","四半期","2026-07-01","匿名加工情報"]],
+  counter:[["配偶者様の収入・資産が把握できておらず、世帯全体の教育費負担力は推計値です。","ご家庭全体では、教育費にどのくらいをお考えでしょうか。"],
+           ["進学方針（公立／私立、中学受験の有無）が不明で、必要額1,000万円は平均値ベースです。","お子様の進学について、今のところどのようにお考えですか。"],
+           ["他社の学資保険・証券口座の有無が不明です。","当行以外でも教育資金の準備をされていますか。"]],
+  gov:[["モデル","lifeevent-gbdt v8.1"],["最終学習","2026-07-20"],["オントロジー","v3.2"],["説明手法","経路推論 ＋ 寄与度分解"],
+       ["精度（適合率/再現率）","0.84 / 0.71"],["人手承認","未承認"],["監査ログID","WS-20260806-004822"]]},
+ talk:{
+  agenda:[["0-3分","来店御礼・近況","お子様の話題は自然に。断定はしない。"],["3-10分","進学方針のヒアリング","必要額の前提を確認する。"],
+          ["10-18分","満期金300万円の使い道の整理","「12月に決める必要がある」という期限を共有。"],
+          ["18-26分","再配分プランと積立増額の提案","児童手当の滞留を余力として提示。"],["26-30分","借換の話題提示と次回合意","本人の関心度に応じて。"]],
+  opening:"12月に学資保険が満期を迎えますので、その受取金の置き場所について、少し早めにご相談させていただければと思いお時間をいただきました。",
+  main:"満期金300万円は、そのままにしておくと普通預金に留まりがちです。大学入学までまだ12年ありますので、期間を活かした置き方ができます。一方で、中学受験をお考えになる場合は数年後にまとまった支出が出ますから、全額を長期に回すのではなく、一部は動かせる形で残すご提案です。",
+  close:"12月までまだ時間がありますので、進学のお考えが固まってきた段階でもう一度試算をアップデートします。",
+  objections:[["満期金はとりあえず置いておきたい","もちろん置いておくのも選択肢です。ただ12年という期間があると、置き場所の違いが結果に効いてきます。全額ではなく、直近で使う分を残した上での一部運用というご提案です。"],
+              ["教育費がいくらかかるか分からない","そこが一番の不安ですよね。今日は「いくら必要か」を決めるのではなく、公立・私立それぞれの場合で試算をお見せします。方針が変わっても組み替えられる形にしています。"],
+              ["借換は手続きが面倒","おっしゃる通り手間はかかります。まず損益分岐だけ確認して、見合わなければやらない、という判断で構いません。試算はこちらで用意します。"]],
+  quest:["お子様の進学について、公立・私立などのお考えはありますか。","中学受験はご検討されていますか。","ご家庭全体での教育費のご予算感はいかがでしょうか。",
+         "当行以外での教育資金のご準備はありますか。","毎月の家計で、積立に回せる余力はどのくらいとお考えですか。"],
+  mats:["教育資金シミュレーション（進学パターン別）","NISA成長投資枠のご案内","バランス型ファンド 目論見書",
+        "住宅ローン借換 損益分岐試算表","満期金お受取手続きのご案内"],
+  comp:["適合性確認：投資目的・経験・リスク許容度・財産状況の再確認","元本割れリスクと信託報酬の説明","NISA制度上の注意点の説明",
+        "借換提案時：諸費用・審査要件の明示","面談記録の当日中登録"],
+  acts:[["満期金の受取手続き案内の送付","2026-08-20","中村"],["進学パターン別シミュレーション作成","2026-08-14","中村"],
+        ["借換損益分岐の試算依頼（融資部）","2026-08-18","融資部"],["11月に再提案のリマインド設定","2026-11-01","中村"]]},
+ hist:[["2026-02-10","アプリ内提案","バランス型ファンドの追加","受諾（月5万円へ）"],["2025-08-22","来店","NISA制度改正のご説明","情報提供のみ"],
+       ["2024-04-15","電話","住宅ローン繰上返済のご相談","不受諾（流動性重視）"]],
+ copilot:[["この顧客の一番のポイントは？","<b>期限があること</b>です。12月の学資保険満期という明確な意思決定期限があり、同コホートでは63%が満期金を12ヶ月以上放置します。放置される前に選択肢を出すことが最大の付加価値です。"],
+          ["借換提案は今すべき？","優先度は3番目です。借換シミュレータの利用は2回と関心の初期段階で、満期金の話題と同時に出すと論点が散ります。満期金の合意後に切り出すことを推奨します。"]]
+},
+{
+ id:"c3",name:"山本 健一",kana:"ヤマモト ケンイチ",age:58,gender:"男性",family:"既婚・子2人（独立済）",job:"総合商社 部長",
+ income:"1,450万円",tenure:"31年",rank:"Olive プラチナプリファード",risk:"バランス〜保守（投資経験20年）",channel:"店頭＋アプリ",area:"東京都 大田区（持家・ローン完済）",
+ prio:"高",
+ assets:{deposit:21000000,fund:24500000,insure:"終身保険（払込満了）／個人年金",loan:"なし",share:"当行シェア推定 48%",nisa:"成長投資枠 年間枠 満額消化"},
+ pf:[["円預金",46,68],["投資信託",48,26],["その他（外貨・債券）",6,6]],
+ event:{label:"役職定年 ／ 退職準備フェーズへの移行",conf:84,timing:"2027年4月（役職定年）／2031年（定年）",stage:"資産充実期 → 出口期",
+   note:"退職金試算ページの反復閲覧と確定拠出年金のスイッチングが同時期に観測されています。顧客側の検討が既に始まっている状態です。"},
+ signals:[
+  {id:"s1",date:"2026-07-30",label:"退職金試算ページの反復閲覧",src:"Oliveアプリ行動ログ",detail:"直近14日で5回",w:28,type:"BehaviorSignal",kind:"b"},
+  {id:"s2",date:"2026-07-11",label:"企業型DCのスイッチング実施",src:"外部連携（DC）",detail:"株式型 → 安定型へ 40%移換",w:21,type:"ContractSignal",kind:""},
+  {id:"s3",date:"2026-06-05",label:"介護施設への継続的な振込",src:"口座取引",detail:"月 ¥185,000・4ヶ月継続（実母と推定）",w:17,type:"AccountSignal",kind:"w"},
+  {id:"s4",date:"2026-05-20",label:"生命保険 払込満了",src:"契約情報",detail:"終身保険 払込完了・据置中",w:12,type:"ContractSignal",kind:""},
+  {id:"s5",date:"2026-07-25",label:"相続・贈与関連コンテンツの閲覧",src:"Oliveアプリ行動ログ",detail:"3記事・平均滞在4分",w:14,type:"BehaviorSignal",kind:"b"}],
+ derived:[
+  {id:"d1",label:"退職金の受取",lead:"+56ヶ月（2031年）",prob:92,note:"受取方法（一時金／年金）で税負担が大きく変わる。試算が有効。"},
+  {id:"d2",label:"相続対策の本格検討",lead:"+12ヶ月",prob:58,note:"実母の介護開始により、次世代への承継が現実的な論点に。"},
+  {id:"d3",label:"収入の段階的減少",lead:"+8ヶ月（役職定年）",prob:84,note:"キャッシュフローの前提が変わる。取り崩し設計が必要。"}],
+ needs:[
+  {id:"n1",label:"退職金の出口設計",sub:"一時金／年金の税比較",from:["d1"]},
+  {id:"n2",label:"資産の取り崩し設計",sub:"収入減少への備え",from:["d3"]},
+  {id:"n3",label:"次世代への承継準備",sub:"暦年贈与・信託",from:["d2"]},
+  {id:"n4",label:"判断能力低下への備え",sub:"認知症リスク対策",from:["d2"]}],
+ prods:[
+  {id:"p1",label:"退職金運用プラン（プレミア定期＋分散）",sub:"受取後の配分",needs:["n1","n2"]},
+  {id:"p2",label:"DC／iDeCo 出口戦略の試算",sub:"退職所得控除の最適化",needs:["n1"]},
+  {id:"p3",label:"暦年贈与サポート信託",sub:"年110万円の計画的贈与",needs:["n3"]},
+  {id:"p4",label:"家族信託／代理人サービス",sub:"判断能力低下への備え",needs:["n4"]}],
+ recs:[
+  {t:"退職金の出口設計：一時金と年金の税シミュレーション",need:"n1",prod:"p2",amount:"想定退職金 2,800万円 ＋ DC 1,200万円",
+   why:"退職金試算ページを14日で5回閲覧しており、顧客側の検討が先行しています。企業型DCと退職金の受取時期をずらすことで、退職所得控除を二重に活用できる可能性があります（受取年の設計）。税負担の差は試算で数百万円規模になり得ます。",
+   benefit:"税負担の軽減 試算 約280万円",aum:"（受取後の資金導線）",rev:"—",accept:71,risk:"—",fit:"適合（税務は税理士確認前提）"},
+  {t:"退職前からの取り崩し設計：資産の役割分担",need:"n2",prod:"p1",amount:"預金2,100万円のうち 1,200万円を再配分",
+   why:"役職定年（+8ヶ月・84%）により収入が段階的に減少します。「使う時期別」に資産を3層（生活資金／中期／長期）に分ける設計へ移行するタイミングです。DCで安定型へスイッチ済みであり、リスク低減の意向は既に表れています。",
+   benefit:"90歳時点の資産残存確度 61% → 84%",aum:"+1,200万円",rev:"年 13.2万円",accept:52,risk:"中〜低",fit:"適合"},
+  {t:"次世代への承継：暦年贈与と認知症対策",need:"n3",prod:"p3",amount:"年 110万円 × 2名",
+   why:"実母への介護費用の振込が4ヶ月継続しており、承継が現実の論点になっています。同時に、ご自身の判断能力低下への備え（家族信託・代理人指定）は<b>元気なうちにしか着手できない</b>手続きです。相続コンテンツの閲覧履歴からも関心が確認できます。",
+   benefit:"20年で相続財産 4,400万円の移転",aum:"（承継先での取引継続）",rev:"信託報酬",accept:38,risk:"—",fit:"適合（家族の合意が前提）"}],
+ excl:[["高レバレッジ型ファンド","出口期のリスク許容度に不適合"],["外貨建一時払終身","為替リスクと相続時の評価が複雑化。まず税試算を優先"],
+       ["新規の長期ローン","収入減少局面での新規借入は非推奨"]],
+ sim:{goal:60000000,goalLabel:"90歳時点の資産維持 6,000万円",years:12,start:45500000,mBase:0,rBase:0.004,mPlan:0,rPlan:0.026,a:"61%",b:"84%",c:"+1,180万円"},
+ evidence:{
+  contribs:[["退職金試算ページの反復閲覧",28],["企業型DCのスイッチング",21],["介護施設への継続振込",17],["相続コンテンツの閲覧",14],["生命保険の払込満了",12],["役職定年 該当年齢",10],["転職の兆候なし",-5]],
+  cohort:{name:"55-60歳・大企業管理職・金融資産4,000万円超・プラチナプリファード",n:"6,720",
+    stats:[["退職金の他行・証券流出率（提案なしの場合）",44],["退職前提案の受諾率",53],["税シミュレーション提示時の面談化率",68],["相続関連の相談への発展率",31]]},
+  cases:[["退職準備 → 出口税シミュレーション","1,180件","53%","+1,420万円","95%"],["退職準備 → 取り崩し設計","940件","46%","+880万円","92%"],
+         ["退職準備 → 暦年贈与信託","520件","31%","—","97%"],["退職準備 → 家族信託","210件","18%","—","98%"]],
+  srcs:[["Oliveアプリ行動ログ","デジタルチャネル基盤","リアルタイム","2026-08-06 08:20","アプリ利用規約 同意済"],
+        ["企業型DC 情報","外部連携（運営管理機関）","月次","2026-08-01","本人同意による連携"],
+        ["口座入出金","勘定系","日次（D-1）","2026-08-05 24:00","規約範囲内"],
+        ["契約・満期情報","商品系","月次","2026-08-01","規約範囲内"],
+        ["税制・控除情報","外部データ（公的情報）","随時","2026-04-01","公開情報"]],
+  counter:[["退職金の正確な金額が不明です（企業の規程が非公開）。2,800万円は同業種・同職位の推計値です。","差し支えなければ、退職金の概算をお伺いできますか。"],
+           ["他行・他証券の資産が把握できておらず、当行シェアは推定48%です。全体最適の提案には全体像が必要です。","当行以外でのご資産の状況を教えていただけますか。"],
+           ["ご家族（配偶者・お子様）の承継に関する意向が不明です。贈与提案は家族の合意が前提になります。","ご家族と資産の引継ぎについてお話しされたことはありますか。"],
+           ["介護費用の振込先が実母と断定できていません（推定）。","ご家族の介護など、ご負担が生じているご事情はありますか。"]],
+  gov:[["モデル","lifeevent-gbdt v8.1"],["最終学習","2026-07-20"],["オントロジー","v3.2"],["説明手法","経路推論 ＋ 寄与度分解"],
+       ["精度（適合率/再現率）","0.81 / 0.69"],["人手承認","未承認"],["監査ログID","WS-20260806-004823"]]},
+ talk:{
+  agenda:[["0-3分","来店御礼","長年のお取引への御礼から入る。"],["3-12分","今後のお働き方のヒアリング","役職定年・定年の時期を確認。推定では話さない。"],
+          ["12-22分","退職金の受取方法と税の試算","一時金／年金の比較を提示。最も関心が高い論点。"],
+          ["22-27分","資産の3層分けの考え方","DCスイッチングの意図を確認しつつ。"],["27-30分","承継の話題提示と次回合意","踏み込みすぎない。関心の確認まで。"]],
+  opening:"長らくお取引をいただきありがとうございます。本日は、これから先の働き方の変化に合わせて、資産の置き方を一度整理するご相談ができればと思っております。",
+  main:"退職金は、受け取り方によって税負担がかなり変わります。一時金と年金、そして企業型DCの受取時期の組み合わせで、試算上は数百万円の差が出ることもあります。まずは前提を伺った上で、いくつかのパターンで試算をお持ちします。もう一つは、資産を「いつ使うか」で3つに分ける考え方です。",
+  close:"本日はお考えを伺えれば十分です。試算を作ってお持ちしますので、次回ご確認いただければと思います。",
+  objections:[["退職金の金額はまだ分からない","もちろんです。いくつかの前提で幅を持たせて試算します。金額が確定してから考えると、受取年の選択肢がなくなってしまうことがあるので、今のうちに考え方だけ整理しておくご提案です。"],
+              ["相続の話はまだ早い","失礼いたしました。ただ、ご自身の判断で手続きができるうちにしか選べない選択肢もございます。今日は「いつか考える論点がある」ことだけお伝えできればと思います。"],
+              ["他行にも預けているので","分散されるのは合理的だと思います。その上で、税の試算は全体像が分かるほど精度が上がりますので、可能な範囲で教えていただければ、より正確なものをお出しできます。"]],
+  quest:["今後のお働き方について、役職定年や定年の時期はいかがでしょうか。","退職金の受け取り方について、何かお考えはありますか。",
+         "企業型DCの運用を最近見直されたようですが、どのようなお考えでしたか。","当行以外でのご資産の状況を教えていただけますか。",
+         "ご家族と、資産の引継ぎについてお話しされたことはありますか。"],
+  mats:["退職金 受取方法別 税シミュレーション","資産3層分けのご提案書","プレミア定期預金のご案内",
+        "暦年贈与サポート信託 パンフレット","家族信託・代理人サービスのご案内"],
+  comp:["適合性確認：投資目的・経験・リスク許容度・財産状況の再確認","高齢のお客さまへの説明ルール（年齢基準・確認プロセス）の遵守",
+        "税務に関する説明は一般的情報にとどめ、個別判断は税理士へ案内","信託契約は家族の同席・合意を前提に案内","面談記録の当日中登録"],
+  acts:[["退職金 税シミュレーションの作成依頼","2026-08-15","資産運用推進室"],["資産3層分け提案書の作成","2026-08-18","中村"],
+        ["信託部門への事前相談","2026-08-20","中村"],["役職定年時期に合わせた再訪問の設定","2027-02-01","中村"]]},
+ hist:[["2026-03-05","来店","NISA成長投資枠の満額活用","受諾（240万円）"],["2025-09-12","来店","外貨建商品のご相談","不受諾（為替リスク懸念）"],
+       ["2024-11-08","アプリ内提案","相続関連セミナーのご案内","閲覧のみ"]],
+ copilot:[["この顧客で最も避けるべきことは？","<b>退職金の他行流出</b>です。同コホートでは提案がない場合44%が他行・証券に流出します。退職の直前ではなく、検討が始まっている今の段階で接点を持つことが決定的です。"],
+          ["相続の話をどこまで踏み込むべき？","初回は関心確認までにとどめてください。介護振込は「推定」であり、断定的に触れるとプライバシーへの警戒を招きます。⑤の反証リストの質問形で自然に確認する設計にしています。"]]
+},
+{
+ id:"c4",name:"鈴木 美咲",kana:"スズキ ミサキ",age:29,gender:"女性",family:"独身",job:"コンサルティングファーム（2026年5月転職）",
+ income:"620万円 → 740万円",tenure:"7年",rank:"Olive ゴールド",risk:"積極（投資経験1年）",channel:"アプリのみ（週6回）",area:"東京都 中央区（賃貸）",
+ prio:"中",
+ assets:{deposit:1850000,fund:180000,insure:"なし",loan:"奨学金 残高 92万円",share:"当行シェア推定 78%",nisa:"つみたて投資枠 月1万円・年間枠消化 8%"},
+ pf:[["円預金",91,68],["投資信託",9,26],["その他",0,6]],
+ event:{label:"転職によるキャリアアップ ／ 投資余力の増加",conf:76,timing:"2026年5月（実績）",stage:"単身形成期（余力拡大局面）",
+   note:"給与振込元の変更と振込額の増加（+19%）が観測されています。増加分は現在すべて普通預金に滞留しています。"},
+ signals:[
+  {id:"s1",date:"2026-05-25",label:"給与振込元の変更",src:"口座取引",detail:"振込名義の変更・転職と推定",w:26,type:"AccountSignal",kind:""},
+  {id:"s2",date:"2026-07-25",label:"給与振込額の増加（+19%）",src:"口座取引",detail:"月次 +10万円・3ヶ月継続",w:24,type:"AccountSignal",kind:""},
+  {id:"s3",date:"2026-06-14",label:"資格スクールの決済",src:"カード決済",detail:"¥298,000／自己投資",w:11,type:"TransactionSignal",kind:""},
+  {id:"s4",date:"2026-07-30",label:"NISA関連コンテンツの閲覧",src:"Oliveアプリ行動ログ",detail:"直近30日で7記事",w:19,type:"BehaviorSignal",kind:"b"},
+  {id:"s5",date:"2026-08-01",label:"普通預金残高の継続的な増加",src:"口座取引",detail:"3ヶ月で +32万円・投資への振替なし",w:13,type:"AccountSignal",kind:"w"}],
+ derived:[
+  {id:"d1",label:"資産形成の本格開始",lead:"即時",prob:76,note:"余力が生まれ、情報収集も始まっている。着手の障壁は「何を選ぶか」。"},
+  {id:"d2",label:"結婚・世帯形成",lead:"+36ヶ月",prob:34,note:"確度は低い。現時点での提案根拠には使わない。"},
+  {id:"d3",label:"住宅取得（単身含む）",lead:"+48ヶ月",prob:27,note:"参考情報。長期の選択肢として提示する程度。"}],
+ needs:[
+  {id:"n1",label:"増加した余力の配分",sub:"月10万円の使途未定",from:["d1"]},
+  {id:"n2",label:"非課税枠の活用",sub:"年間枠消化 8%",from:["d1"]},
+  {id:"n3",label:"老後資金の早期着手",sub:"時間を味方につける",from:["d1"]}],
+ prods:[
+  {id:"p1",label:"NISA つみたて投資枠 増額",sub:"月1万→月5万",needs:["n1","n2"]},
+  {id:"p2",label:"全世界株式インデックス",sub:"長期・分散・低コスト",needs:["n2","n3"]},
+  {id:"p3",label:"iDeCo 新規加入",sub:"月2.3万円・所得控除",needs:["n3"]}],
+ recs:[
+  {t:"増えた月10万円の行き先を決める：つみたて増額",need:"n1",prod:"p1",amount:"月1万円 → 月5万円",
+   why:"転職による収入増（+19%）が3ヶ月継続し、増加分がすべて普通預金に滞留しています（3ヶ月で+32万円）。NISA関連コンテンツを30日で7記事閲覧しており、<b>関心はあるが選べていない</b>状態です。選択肢を絞って提示することが有効です。",
+   benefit:"30年後の期待資産 +2,180万円",aum:"+48万円/年",rev:"年 1.1万円",accept:62,risk:"中（長期・分散）",fit:"適合（投資経験1年・積極）"},
+  {t:"iDeCo の新規加入：所得控除で今年から効く",need:"n3",prod:"p3",amount:"月 23,000円",
+   why:"年収740万円で、iDeCoの所得控除効果は年間約8.3万円の税軽減に相当します。29歳での開始は運用期間が31年あり、時間を最大限活用できます。ただし60歳まで引き出せない点を明示的に説明します。",
+   benefit:"年間の税軽減 約8.3万円",aum:"+27.6万円/年",rev:"年 0.6万円",accept:44,risk:"中（流動性の制約あり）",fit:"適合（流動性制約の理解が前提）"}],
+ excl:[["レバレッジ型ファンド","投資経験1年に対し複雑性・リスクが過大"],["外貨預金","目的が定まっていない資金に為替リスクは不適合"],
+       ["保険による資産形成","奨学金返済中であり、固定的な支出増は非推奨"]],
+ sim:{goal:20000000,goalLabel:"老後資金 2,000万円（30年）",years:30,start:180000,mBase:10000,rBase:0.030,mPlan:50000,rPlan:0.045,a:"18%",b:"86%",c:"+2,180万円"},
+ evidence:{
+  contribs:[["給与振込元の変更",26],["給与振込額の増加",24],["NISAコンテンツの閲覧",19],["普通預金の継続増加",13],["資格スクール決済",11],["投資への自発的振替なし",-9]],
+  cohort:{name:"20代後半・単身・都市部・転職による収入増・Olive ゴールド",n:"9,340",
+    stats:[["収入増から12ヶ月以内に積立を増額する割合（提案なし）",22],["提案時の積立増額 受入率",48],["アプリ内完結での実行率",71],["iDeCo提案の受入率",26]]},
+  cases:[["収入増 → つみたて増額","4,210件","48%","+38万円/年","86%"],["収入増 → iDeCo新規","1,880件","26%","+27万円/年","94%"],
+         ["収入増 → 投資デビュー","2,940件","41%","+22万円/年","79%"]],
+  srcs:[["口座入出金・給与振込","勘定系","日次（D-1）","2026-08-05 24:00","規約範囲内"],
+        ["カード決済明細","勘定系／カード基幹","日次（D-0）","2026-08-06 05:00","マーケティング利用 同意済"],
+        ["Oliveアプリ行動ログ","デジタルチャネル基盤","リアルタイム","2026-08-06 08:33","アプリ利用規約 同意済"],
+        ["コホート統計","内部分析基盤（匿名加工）","四半期","2026-07-01","匿名加工情報"]],
+  counter:[["転職と断定はできません（出向・社名変更の可能性）。収入増は事実として確認できています。","お仕事の環境に何か変化はありましたか。"],
+           ["奨学金の返済計画が不明で、余力の見立てに幅があります。","毎月の固定的なご返済はどのくらいありますか。"],
+           ["チャネルはアプリのみで来店実績がなく、対面提案そのものへの受容性が不明です。","ご相談はアプリと対面のどちらがご都合よろしいですか。"]],
+  gov:[["モデル","lifeevent-gbdt v8.1"],["最終学習","2026-07-20"],["オントロジー","v3.2"],["説明手法","経路推論 ＋ 寄与度分解"],
+       ["精度（適合率/再現率）","0.72 / 0.58"],["人手承認","未承認"],["監査ログID","WS-20260806-004824"]]},
+ talk:{
+  agenda:[["0-2分","チャネル選好に合わせアプリ内メッセージから","来店前提にしない。"],["2-8分","収入変化と家計のヒアリング","奨学金返済を確認。"],
+          ["8-16分","非課税枠が「使われずに消えている」提示","年間枠消化8%という事実から。"],["16-24分","選択肢を3つに絞って提示","選べない状態を解消する。"],
+          ["24-30分","アプリ内で完結できる手続きの案内","同コホートのアプリ完結率71%。"]],
+  opening:"いつもアプリをご利用いただきありがとうございます。最近NISAの記事をよくご覧いただいているようでしたので、もしご検討中でしたらご説明の機会をと思いご連絡しました。",
+  main:"今のつみたては月1万円で、非課税で使える枠の8%しか使えていない状態です。枠は翌年に繰り越せないので、使わなかった分は毎年消えていきます。増えたご収入の一部を回すだけで、この枠をかなり活かせます。商品は数が多いので、今日は3つに絞ってお持ちしました。",
+  close:"アプリからそのままお手続きいただけますので、ご検討いただいて、ご不明点があればいつでもご連絡ください。",
+  objections:[["何を選べばいいか分からない","そこが一番迷うところですよね。今日は「まずこの1本」から始められるものを1つと、比較用に2つだけお持ちしました。選択肢が多すぎることが、始められない最大の理由だと思っています。"],
+              ["今は使うお金を残しておきたい","もちろんです。増えた分の全部ではなく、半分だけという始め方で構いません。つみたては後から金額を変えられますので、まず動かしてみるという考え方もあります。"],
+              ["iDeCoは60歳まで引き出せないのが不安","その通りで、そこが最大の注意点です。ですので、まずはNISAを優先し、iDeCoは余力の範囲でというご提案です。"]],
+  quest:["お仕事の環境に何か変化はありましたか。","毎月の固定的なご返済（奨学金など）はどのくらいありますか。","資産運用で気になっていることはありますか。",
+         "ご相談はアプリと対面のどちらがご都合よろしいですか。","将来のライフプランで、考えていらっしゃることはありますか。"],
+  mats:["NISA つみたて投資枠のご案内","おすすめファンド3本の比較表","iDeCo 制度と注意点のご説明",
+        "アプリでのお手続きガイド"],
+  comp:["適合性確認：投資経験1年であることを踏まえた説明の丁寧さ","元本割れリスク・信託報酬の説明と理解の確認",
+        "iDeCo：60歳まで引出不可であることの明示的な説明と記録","非対面提案時の説明記録の保存","面談記録の当日中登録"],
+  acts:[["アプリ内メッセージでの提案送信","2026-08-07","中村"],["ファンド比較資料の作成","2026-08-10","中村"],
+        ["オンライン面談枠の提示","2026-08-12","中村"],["未反応の場合の再アプローチ設定","2026-08-25","中村"]]},
+ hist:[["2026-01-20","アプリ内提案","つみたてNISA 開始のご案内","受諾（月1万円）"],["2025-05-11","アプリ内提案","カードローンのご案内","不受諾"]],
+ copilot:[["確度76%は低くない？","ライフイベントとしては中程度ですが、この顧客は<b>事象の確からしさより行動の明確さ</b>が重要です。収入増は事実として確認済みで、NISA記事を7本読んでいます。イベント推定の精度より、余力と関心が揃っている点が提案根拠です。"],
+          ["対面より非対面のほうがいい？","はい。来店実績がなくアプリ利用は週6回。同コホートのアプリ内完結率は71%です。⑥のアクションもアプリ内メッセージ起点に設計しています。"]]
+},
+{
+ id:"c5",name:"高橋 亮",kana:"タカハシ リョウ",age:46,gender:"男性",family:"既婚・子1人（中学生）",job:"地方公務員",
+ income:"720万円",tenure:"22年",rank:"Olive ゴールド",risk:"保守（投資経験2年）",channel:"店頭中心",area:"埼玉県 さいたま市（持家・ローン返済中）",
+ prio:"中",
+ assets:{deposit:8400000,fund:1200000,insure:"終身保険／医療保険",loan:"住宅ローン 残高 1,840万円",share:"当行シェア推定 83%",nisa:"つみたて投資枠 月2万円・年間枠消化 16%"},
+ pf:[["円預金",87,68],["投資信託",13,26],["その他",0,6]],
+ event:{label:"親の介護開始 ／ 将来の相続",conf:69,timing:"2026年6月〜（進行中）",stage:"教育資金形成期（＋介護負担の発生）",
+   note:"遠方ATMの利用増と医療機関への継続的な支払いが観測されています。確度は69%と中程度で、断定は避けるべき領域です。"},
+ signals:[
+  {id:"s1",date:"2026-06-08",label:"遠方（新潟県）でのATM利用増",src:"口座取引",detail:"月4回・従来は年1回程度",w:22,type:"AccountSignal",kind:"b"},
+  {id:"s2",date:"2026-06-22",label:"医療機関への継続的な支払い",src:"カード決済",detail:"月 ¥60,000前後・3ヶ月継続",w:20,type:"TransactionSignal",kind:"w"},
+  {id:"s3",date:"2026-07-05",label:"実家の固定資産税 引落開始",src:"口座取引",detail:"名義変更に伴う引落と推定",w:16,type:"AccountSignal",kind:""},
+  {id:"s4",date:"2026-07-18",label:"介護・相続コンテンツの閲覧",src:"Oliveアプリ行動ログ",detail:"4記事",w:11,type:"BehaviorSignal",kind:"b"}],
+ derived:[
+  {id:"d1",label:"介護費用の長期化",lead:"継続中",prob:69,note:"平均5年・総額500万円規模。家計への影響が読みにくい。"},
+  {id:"d2",label:"相続の発生",lead:"未定",prob:41,note:"時期の推定は行わない。準備の論点提示にとどめる。"},
+  {id:"d3",label:"教育費のピーク（高校・大学）",lead:"+24ヶ月〜",prob:88,note:"介護と教育費が重なる「ダブルケア期」に入る。"}],
+ needs:[
+  {id:"n1",label:"介護・教育の同時負担への備え",sub:"流動性の確保",from:["d1","d3"]},
+  {id:"n2",label:"実家不動産の扱いの整理",sub:"活用／売却／保有",from:["d2"]},
+  {id:"n3",label:"教育費のピーク準備",sub:"高校・大学",from:["d3"]}],
+ prods:[
+  {id:"p1",label:"目的別つみたて（教育費）",sub:"使う時期を分ける",needs:["n3"]},
+  {id:"p2",label:"円普通預金＋短期定期（待機資金）",sub:"介護費の変動に備える",needs:["n1"]},
+  {id:"p3",label:"不動産・相続の無料相談窓口",sub:"専門部署へ接続",needs:["n2"]}],
+ recs:[
+  {t:"ダブルケア期に備えた流動性の確保",need:"n1",prod:"p2",amount:"待機資金 300万円を確保",
+   why:"介護費用（月6万円規模）が3ヶ月継続し、2年後には教育費のピーク（88%）が重なります。この局面では<b>新規の運用より、いつでも使える資金の確保が優先</b>です。今回は投資商品の提案を行わず、資金の役割整理を提案します。",
+   benefit:"想定外支出への耐性の確保",aum:"（預金内での再配置）",rev:"—",accept:58,risk:"—",fit:"適合（保守的リスク許容度に整合）"},
+  {t:"教育費ピークに向けた目的別つみたての継続",need:"n3",prod:"p1",amount:"月2万円を維持（増額はしない）",
+   why:"高校・大学の費用は2年後から本格化します。介護負担が読めない現状では、<b>増額の提案は行いません</b>。既存の積立を維持しつつ、必要時に停止・再開できる柔軟性を確認いただくことを推奨します。",
+   benefit:"現行水準の維持",aum:"±0",rev:"—",accept:"—",risk:"低",fit:"適合"},
+  {t:"実家不動産と相続の相談窓口のご案内",need:"n2",prod:"p3",amount:"—",
+   why:"実家の固定資産税の引落が始まっており、資産の管理主体が移りつつある可能性があります。ただし確度69%と中程度で、<b>ご事情に踏み込む提案は行わず、相談窓口の存在をお伝えするにとどめます</b>。",
+   benefit:"必要時の相談先の確保",aum:"—",rev:"—",accept:31,risk:"—",fit:"適合（情報提供のみ）"}],
+ excl:[["投資信託の増額","介護費用の変動が大きく、流動性を優先すべき局面（提案抑制）"],
+       ["iDeCo 新規加入","60歳まで引出不可。ダブルケア期には不適合"],
+       ["一時払保険","まとまった資金の固定化は現局面では非推奨"],
+       ["相続対策商品の能動提案","ご家族の健康状態に関わる推定であり、当行からの積極提案は行わない（提案抑制フラグ）"]],
+ sim:{goal:5000000,goalLabel:"教育費 500万円（+6年）",years:6,start:1200000,mBase:20000,rBase:0.020,mPlan:20000,rPlan:0.020,a:"64%",b:"64%",c:"±0円"},
+ evidence:{
+  contribs:[["遠方ATM利用の増加",22],["医療機関への継続支払い",20],["実家固定資産税の引落開始",16],["介護・相続コンテンツの閲覧",11],["住所変更なし（同居ではない）",-7],["収入変動なし",-4]],
+  cohort:{name:"40代後半・子1人・持家・親世代が後期高齢・Olive ゴールド",n:"14,220",
+    stats:[["介護開始から24ヶ月以内に投資を減額・停止する割合",37],["流動性確保提案の受入率",58],["相続相談への発展率（情報提供のみの場合）",24],["能動的な相続提案への不快感の報告率",11]]},
+  cases:[["介護兆候 → 流動性確保","1,640件","58%","（預金内再配置）","—"],["介護兆候 → 相談窓口案内","2,180件","31%","—","—"],
+         ["介護兆候 → 投資提案（参考）","740件","14%","—","61%"]],
+  srcs:[["口座入出金・ATM利用地","勘定系","日次（D-1）","2026-08-05 24:00","規約範囲内"],
+        ["カード決済明細","勘定系／カード基幹","日次（D-0）","2026-08-06 05:00","マーケティング利用 同意済"],
+        ["Oliveアプリ行動ログ","デジタルチャネル基盤","リアルタイム","2026-08-05 21:04","アプリ利用規約 同意済"],
+        ["コホート統計","内部分析基盤（匿名加工）","四半期","2026-07-01","匿名加工情報"]],
+  counter:[["医療機関への支払いがご本人・ご家族のいずれのものか特定できていません。健康状態に関わる推定であり、断定的な言及は行わないでください。","最近、ご家庭でお金の使い方に変化はございましたか。"],
+           ["遠方ATM利用は帰省・出張の可能性もあり、介護と断定できません（確度69%）。","ご実家に帰られる機会は増えていますか。"],
+           ["実家不動産の名義・相続人の状況が不明です。","ご実家のことで、何かご相談ごとはございますか。"],
+           ["本ケースは提案抑制フラグの対象です。相続・介護を起点とした能動的な商品提案は行わず、情報提供にとどめてください。","（提案ではなく傾聴を優先）"]],
+  gov:[["モデル","lifeevent-gbdt v8.1"],["最終学習","2026-07-20"],["オントロジー","v3.2"],["説明手法","経路推論 ＋ 寄与度分解"],
+       ["精度（適合率/再現率）","0.69 / 0.52"],["提案抑制フラグ","有効（介護・疾病・相続カテゴリ）"],["人手承認","未承認"],["監査ログID","WS-20260806-004825"]]},
+ talk:{
+  agenda:[["0-5分","来店御礼・傾聴","こちらから事情を推測して話さない。"],["5-15分","家計全体の状況のヒアリング","変化があれば顧客側から話される。"],
+          ["15-23分","教育費の見通しの整理","中学生のお子様の進学が自然な入口。"],["23-28分","資金の役割整理（流動性の確保）","増額提案はしない。"],
+          ["28-30分","相談窓口の存在をお伝えする","踏み込まず、情報提供のみ。"]],
+  opening:"本日はお越しいただきありがとうございます。お子様の進学も近づいてこられる頃かと思いますので、教育費の見通しを一度ご一緒に整理できればと思っております。",
+  main:"教育費は高校から大学にかけて一気に増えます。同時に、ご家庭では想定外の出費が重なる時期でもあります。今回は新しく何かを始めるというより、今あるお金の「使う時期」を整理して、必要な時にすぐ動かせる形にしておくご提案です。積立は無理に増やす必要はありません。",
+  close:"ご家庭のご事情は変わっていくものですので、何かありましたらいつでもご相談ください。相続や不動産のご相談窓口もございますので、必要になった際にお声がけいただければと思います。",
+  objections:[["特に困っていることはない","承知しました。何かあった時にすぐご相談いただける状態にしておければ十分です。今日は情報だけお持ち帰りください。"],
+              ["投資はあまり考えていない","はい、今回は運用を増やすご提案ではありません。むしろ、いつでも使えるお金を確保しておくという整理のご提案です。"],
+              ["相続の話はまだ考えていない","失礼いたしました。そういう窓口もある、ということだけ頭の片隅に置いていただければ十分です。"]],
+  quest:["お子様の進学について、お考えはいかがでしょうか。","ご家庭での支出に、最近変化はございますか。","毎月の積立は今の水準で無理はございませんか。",
+         "ご実家のことで、何かご相談ごとはございますか。"],
+  mats:["教育費の見通し（高校・大学パターン別）","目的別つみたてのご説明資料","相続・不動産のご相談窓口のご案内"],
+  comp:["提案抑制フラグ対象：介護・疾病・相続を起点とした能動的な商品提案は行わない","推定に基づく事情への言及は行わない（顧客からの申告があった場合のみ対応）",
+        "適合性確認：保守的リスク許容度との整合","面談記録の当日中登録（抑制フラグの遵守状況を含む）"],
+  acts:[["教育費見通し資料の作成","2026-08-14","中村"],["相談窓口案内の準備","2026-08-14","中村"],
+        ["3ヶ月後のフォロー設定（状況変化の確認）","2026-11-06","中村"]]},
+ hist:[["2025-10-03","来店","つみたてNISAの開始","受諾（月2万円）"],["2024-07-19","来店","住宅ローン繰上返済","受諾（100万円）"]],
+ copilot:[["なぜ投資の提案をしないの？","<b>提案抑制フラグ</b>が有効だからです。介護・疾病・相続は、検知できても踏み込むべきでない領域です。加えて同コホートでは介護開始後24ヶ月以内に37%が投資を減額・停止します。今は流動性確保が顧客便益に適います。"],
+          ["この兆候は放置していいの？","いいえ。提案はしませんが、接点は維持します。⑥で3ヶ月後のフォローを設定しており、顧客側から相談があった時に即応できる状態を作ることが目的です。"]]
+}
+];
+
+/* 兆候カテゴリ分布（当月・サンプル） */
+const DIST=[["結婚・世帯形成",312,34],["出産・育児",268,29],["入学・教育",441,39],["転職・収入変化",520,31],
+            ["住宅取得",289,41],["退職・セカンドライフ",196,53],["介護・相続",174,24]];
+
+/* =========================================================
+   状態と共通処理
+   ========================================================= */
+let cur=DATA[0], curTab=1, selNode=null;
+const $=id=>document.getElementById(id);
+const yen=n=>"¥"+n.toLocaleString();
+const man=n=>(n/10000).toLocaleString(undefined,{maximumFractionDigits:0})+"万円";
+
+/* タブ生成 */
+$("tabs").innerHTML=TABS.map((t,i)=>
+ `<div class="tab${i===0?" on":""}" data-t="${i+1}" onclick="go(${i+1})"><span class="no">${i+1}</span>${t}</div>`).join("");
+
+function go(n){
+  curTab=n;
+  document.querySelectorAll(".tab").forEach(e=>e.classList.toggle("on",+e.dataset.t===n));
+  document.querySelectorAll(".panel").forEach(e=>e.classList.remove("on"));
+  $("p"+n).classList.add("on");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function selectCustomer(id,tab){
+  cur=DATA.find(c=>c.id===id); $("cSel").value=id;
+  renderCustomer(); if(tab) go(tab);
+}
+
+/* 顧客セレクタ */
+$("cSel").innerHTML=DATA.map(c=>`<option value="${c.id}">${c.name}（${c.age}歳・${c.event.label}）</option>`).join("");
+
+/* =========================================================
+   ① ダッシュボード
+   ========================================================= */
+$("alertRows").innerHTML=DATA.map(c=>{
+  const b=c.event.conf>=85?"b-hi":c.event.conf>=75?"b-mid":"b-lo";
+  const act={c1:"面談設定（頭金プラン）",c2:"満期金の再配分提案",c3:"退職金 税シミュレーション提示",c4:"アプリ内でつみたて増額提案",c5:"流動性確保の整理・傾聴"}[c.id];
+  const due={c1:"2026-08-13",c2:"2026-09-30",c3:"2026-08-31",c4:"2026-08-20",c5:"2026-09-15"}[c.id];
+  return `<tr class="clk" onclick="selectCustomer('${c.id}',2)">
+   <td><span class="badge ${c.prio==="最優先"?"b-hi":c.prio==="高"?"b-mid":"b-gray"}">${c.prio}</span></td>
+   <td><b>${c.name}</b><div style="font-size:11px;color:var(--sub)">${c.rank}</div></td>
+   <td>${c.age}歳 ${c.gender}<div style="font-size:11px;color:var(--sub)">${c.family}</div></td>
+   <td style="font-size:11.5px">${c.signals.slice(0,2).map(s=>"・"+s.label).join("<br>")}</td>
+   <td><b>${c.event.label}</b><div style="font-size:11px;color:var(--sub)">${c.event.timing}</div></td>
+   <td><span class="badge ${b}">${c.event.conf}%</span><div class="meter" style="margin-top:4px;width:56px"><i style="width:${c.event.conf}%"></i></div></td>
+   <td style="font-size:11.5px">${act}</td>
+   <td style="font-size:11.5px">${due}</td></tr>`;
+}).join("");
+
+$("dist").innerHTML=DIST.map(([n,cnt,acc])=>`
+ <div style="margin-bottom:9px">
+  <div style="display:flex;justify-content:space-between;font-size:11.5px"><span>${n}</span><span style="color:var(--sub)">${cnt}件 / 受諾 ${acc}%</span></div>
+  <div class="meter"><i style="width:${cnt/6}%"></i></div>
+ </div>`).join("");
+
+/* =========================================================
+   顧客依存レンダリング
+   ========================================================= */
+function renderCustomer(){
+  const c=cur;
+  /* context bar */
+  $("cAva").textContent=c.name.slice(0,2);
+  $("cName").innerHTML=`${c.name} <span style="font-size:12px;font-weight:400;opacity:.85">${c.kana}</span>`;
+  $("cMeta").textContent=`${c.age}歳 ${c.gender}／${c.family}／${c.job}／取引${c.tenure}`;
+  $("cChips").innerHTML=[`<span class="chip hi">${c.event.label}　確度 ${c.event.conf}%</span>`,
+    `<span class="chip">${c.rank}</span>`,`<span class="chip">${c.risk}</span>`,`<span class="chip">${c.channel}</span>`,
+    `<span class="chip">${c.assets.share}</span>`].join("");
+
+  /* --- ② --- */
+  $("evtCard").innerHTML=`
+   <h3>検知ライフイベント <span class="tagai">AI 推論</span></h3>
+   <div style="display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin:10px 0 12px">
+     <div><div style="font-size:11.5px;color:var(--sub)">推定ライフイベント</div>
+       <div style="font-size:24px;font-weight:800;color:var(--g-d)">${c.event.label}</div>
+       <div style="font-size:12px;color:var(--sub)">想定時期：${c.event.timing}</div></div>
+     <div style="min-width:150px"><div style="font-size:11.5px;color:var(--sub)">確度</div>
+       <div style="font-size:30px;font-weight:800">${c.event.conf}<small style="font-size:15px">%</small></div>
+       <div class="meter"><i style="width:${c.event.conf}%"></i></div></div>
+     <div><div style="font-size:11.5px;color:var(--sub)">ライフステージ</div>
+       <div style="font-size:14px;font-weight:700">${c.event.stage}</div></div>
+   </div>
+   <div class="ai"><div class="h"><span class="dot"></span>AI サマリ</div>${c.event.note}</div>
+   <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+     <button class="xlink" onclick="go(3)">③ 推論根拠（オントロジー）を見る</button>
+     <button class="xlink" onclick="go(4)">④ 提案レコメンドを見る</button>
+   </div>`;
+
+  $("tl").innerHTML=c.signals.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(s=>`
+   <div class="it ${s.kind}"><div class="dt">${s.date}　<span class="badge b-gray">${s.type}</span></div>
+    <div class="ti">${s.label}</div>
+    <div class="de">${s.detail}<br>出所：${s.src}　／　確度への寄与 +${s.w}</div></div>`).join("");
+
+  $("derRows").innerHTML=c.derived.map(d=>`<tr>
+    <td><b>${d.label}</b></td><td>${d.lead}</td>
+    <td><span class="badge ${d.prob>=70?"b-ok":d.prob>=45?"b-mid":"b-gray"}">${d.prob}%</span></td>
+    <td style="font-size:11.5px;color:var(--sub)">${d.note}</td></tr>`).join("");
+
+  $("prof").innerHTML=[["年齢・性別",`${c.age}歳 ${c.gender}`],["家族構成",c.family],["職業",c.job],["年収",c.income],
+    ["居住",c.area],["取引年数",c.tenure],["ランク",c.rank],["リスク許容度",c.risk],["チャネル選好",c.channel]]
+    .map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("");
+
+  $("assets").innerHTML=`
+   <dl class="kv" style="margin-bottom:12px">
+    <dt>預金</dt><dd>${yen(c.assets.deposit)}</dd><dt>投資信託</dt><dd>${yen(c.assets.fund)}</dd>
+    <dt>保険</dt><dd>${c.assets.insure}</dd><dt>借入</dt><dd>${c.assets.loan}</dd>
+    <dt>NISA</dt><dd>${c.assets.nisa}</dd><dt>当行シェア</dt><dd>${c.assets.share}</dd></dl>
+   <div style="font-size:11.5px;color:var(--sub);margin-bottom:5px">資産構成（同年代平均との比較）</div>
+   ${c.pf.map(([l,v,avg])=>`<div style="margin-bottom:7px">
+     <div style="display:flex;justify-content:space-between;font-size:11.5px"><span>${l}</span><span>${v}% <span style="color:var(--sub)">（平均 ${avg}%）</span></span></div>
+     <div class="meter ${l==="円預金"&&v>70?"warn":""}"><i style="width:${v}%"></i></div></div>`).join("")}`;
+
+  $("hist").innerHTML=`<div class="tblwrap"><table><thead><tr><th>日付</th><th>チャネル</th><th>内容</th><th>結果</th></tr></thead><tbody>
+   ${c.hist.map(h=>`<tr><td>${h[0]}</td><td>${h[1]}</td><td>${h[2]}</td><td style="font-size:11.5px">${h[3]}</td></tr>`).join("")}
+   </tbody></table></div>`;
+
+  /* --- ③ --- */
+  renderGraph(null); renderRules();
+
+  /* --- ④ --- */
+  $("recSummary").innerHTML=`${c.name} 様には <b>${c.recs.length}件</b> の提案候補があります。最優先は「${c.recs[0].t}」で、
+    推定受諾確率 ${c.recs[0].accept}%（同コホート平均を上回る水準）。適合性・制度・重複により <b>${c.excl.length}件</b> の候補を自動除外しています。`;
+
+  $("recs").innerHTML=c.recs.map((r,i)=>{
+    const need=c.needs.find(n=>n.id===r.need), prod=c.prods.find(p=>p.id===r.prod);
+    return `<div class="rec${i===0?" top":""}">
+     <div class="rh"><div class="rank">${i+1}</div><div>
+       <div class="rt">${r.t}</div>
+       <div style="font-size:11.5px;color:var(--sub);margin-top:2px">
+         対応ニーズ：${need?need.label:"—"}　／　商品：${prod?prod.label:"—"}　／　推奨金額：<b>${r.amount}</b></div></div></div>
+     <div class="why"><b style="color:var(--g-d)">なぜこの提案か：</b>${r.why}</div>
+     <div class="stats">
+       <div>顧客便益<b>${r.benefit}</b></div><div>預り資産インパクト<b>${r.aum}</b></div>
+       <div>推定受諾確率<b>${r.accept===undefined||r.accept==="—"?"—":r.accept+"%"}</b></div><div>適合性<b style="font-size:12px">${r.fit}</b></div>
+     </div>
+     <div style="font-size:11px;color:var(--sub)">リスク：${r.risk}　／　収益寄与：${r.rev}</div>
+     <div class="acts">
+       <button class="xlink" onclick="renderGraph('${r.prod}');go(3)">③ 推論経路を見る</button>
+       <button class="xlink" onclick="go(5)">⑤ 根拠データを見る</button>
+       <button class="btn s p">提案パッケージに追加</button></div></div>`;
+  }).join("");
+
+  $("simCap").innerHTML=`目標：<b>${c.sim.goalLabel}</b>（${c.sim.years}年）　／　現状維持 vs 提案採用（標準・悲観・楽観の3シナリオ）。数値はサンプル試算です。`;
+  $("simA").textContent=c.sim.a; $("simB").textContent=c.sim.b; $("simC").textContent=c.sim.c;
+  renderSim();
+
+  $("pf").innerHTML=c.pf.map(([l,v])=>{
+    const after={"円預金":Math.max(20,v-32),"投資信託":Math.min(75,v+30),"その他（外貨・債券）":v+2,"その他":v+2}[l]||v;
+    return `<div style="margin-bottom:11px"><div style="font-size:11.5px;font-weight:700">${l}</div>
+     <div style="display:flex;align-items:center;gap:7px;font-size:11px"><span style="width:38px;color:var(--sub)">現状</span>
+       <div class="meter" style="flex:1"><i style="width:${v}%;background:#b9c6bf"></i></div><span style="width:32px">${v}%</span></div>
+     <div style="display:flex;align-items:center;gap:7px;font-size:11px"><span style="width:38px;color:var(--g-d);font-weight:700">提案後</span>
+       <div class="meter" style="flex:1"><i style="width:${after}%"></i></div><span style="width:32px">${after}%</span></div></div>`;
+  }).join("")+`<div style="font-size:11px;color:var(--sub);margin-top:6px">※ 提案をすべて採用した場合の想定構成（サンプル）</div>`;
+
+  $("excl").innerHTML=c.excl.map(([p,r])=>`<div style="padding:8px 0;border-bottom:1px dashed #e6ece9">
+    <div style="font-size:12.5px;font-weight:700;color:var(--sub);text-decoration:line-through">${p}</div>
+    <div style="font-size:11.5px;color:var(--sub)">除外理由：${r}</div></div>`).join("");
+
+  /* --- ⑤ --- */
+  const mx=Math.max(...c.evidence.contribs.map(x=>Math.abs(x[1])));
+  $("contrib").innerHTML=c.evidence.contribs.map(([k,v])=>`
+    <div style="font-size:11.5px;${v<0?"color:var(--sub)":""}">${k}</div>
+    <div class="cbar"><i class="${v>0?"p":"n"}" style="width:${Math.abs(v)/mx*50}%"></i></div>
+    <div style="font-size:11.5px;font-weight:700;color:${v>0?"var(--g-d)":"var(--red)"}">${v>0?"+":""}${v}</div>`).join("");
+
+  const co=c.evidence.cohort;
+  $("cohortCap").innerHTML=`セグメント：<b>${co.name}</b>　／　n = ${co.n}（匿名加工情報・直近24ヶ月）`;
+  $("cohort").innerHTML=co.stats.map(([l,v])=>`<div style="margin-bottom:11px">
+    <div style="display:flex;justify-content:space-between;font-size:12px"><span>${l}</span><b>${v}%</b></div>
+    <div class="meter blue"><i style="width:${v}%"></i></div></div>`).join("");
+
+  $("caseRows").innerHTML=c.evidence.cases.map(r=>`<tr>${r.map((x,i)=>`<td${i===0?' style="font-weight:700"':""}>${x}</td>`).join("")}</tr>`).join("");
+  $("srcRows").innerHTML=c.evidence.srcs.map(r=>`<tr><td style="font-weight:700">${r[0]}</td><td>${r[1]}</td>
+    <td><span class="badge ${r[2].includes("リアルタイム")?"b-ok":r[2].includes("D-0")?"b-ok":"b-gray"}">${r[2]}</span></td>
+    <td>${r[3]}</td><td style="font-size:11px;color:var(--sub)">${r[4]}</td></tr>`).join("");
+
+  $("counter").innerHTML=c.evidence.counter.map(([t,q])=>`<div class="warnbox" style="margin-bottom:10px">
+    <div class="h">AIが確信できていない点</div><div style="font-size:12.5px">${t}</div>
+    <div style="margin-top:7px;font-size:12px;background:#fff;border:1px solid #f0dcb0;border-radius:7px;padding:7px 10px">
+      <b style="color:var(--warn)">面談での確認質問：</b>「${q}」</div></div>`).join("");
+
+  $("gov").innerHTML=c.evidence.gov.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("");
+
+  /* --- ⑥ --- */
+  $("agenda").innerHTML=c.talk.agenda.map(a=>`<div class="it"><div class="dt">${a[0]}</div>
+    <div class="ti">${a[1]}</div><div class="de">${a[2]}</div></div>`).join("");
+  $("talk").innerHTML=`
+    <div class="script" style="margin-bottom:10px"><div class="sp">切り出し</div>${c.talk.opening}</div>
+    <div class="script" style="margin-bottom:10px"><div class="sp">提案の語り口</div>${c.talk.main}</div>
+    <div class="script"><div class="sp">クロージング</div>${c.talk.close}</div>
+    <div style="font-size:11px;color:var(--sub);margin-top:9px">※ オントロジー上の実在ノード・実在商品にグラウンディングして生成。存在しない商品・根拠は含まれません。</div>`;
+  $("obj").innerHTML=c.talk.objections.map(([q,a])=>`<div style="margin-bottom:11px">
+    <div style="font-size:12.5px;font-weight:700;background:#f6f8f7;border-radius:8px;padding:8px 11px">お客さま：「${q}」</div>
+    <div class="script" style="margin-top:5px"><div class="sp">応答例</div>${a}</div></div>`).join("");
+  const ck=(a,ic)=>a.map(t=>`<li><input type="checkbox">${ic?`<span>${t}</span>`:t}</li>`).join("");
+  $("quest").innerHTML=ck(c.talk.quest); $("mats").innerHTML=ck(c.talk.mats); $("comp").innerHTML=ck(c.talk.comp);
+  $("acts").innerHTML=c.talk.acts.map(a=>`<tr><td>${a[0]}</td><td>${a[1]}</td><td>${a[2]}</td></tr>`).join("");
+
+  /* copilot */
+  $("copBody").innerHTML=`<div class="msg a"><b>${c.name} 様</b>の画面を参照しています。推論根拠・提案理由・データ出所について、この画面の文脈でお答えします。</div>`;
+  $("copSug").innerHTML=c.copilot.map((x,i)=>`<span onclick="ask(DATA.find(d=>d.id==='${c.id}').copilot[${i}][0])">${x[0]}</span>`).join("");
+}
+
+/* =========================================================
+   ③ オントロジーグラフ
+   ========================================================= */
+const NODEW=190,NODEH=52,COLX=250,H=560;
+function buildNodes(c){
+  const cols=[
+    c.signals.map(s=>({id:s.id,cls:"sig",t:s.label,t2:s.date+"　"+s.src,meta:{"クラス":"Signal ▸ "+s.type,"観測日":s.date,"内容":s.detail,"データ出所":s.src,"確度への寄与":"+"+s.w,"関係":"Customer ─hasSignal→ 本ノード ─indicates→ "+c.event.label}})),
+    [{id:"e0",cls:"evt",t:c.event.label,t2:"確度 "+c.event.conf+"%　"+c.event.timing,meta:{"クラス":"LifeEvent","確度":c.event.conf+"%","想定時期":c.event.timing,"ライフステージ":c.event.stage,"推論":"複数シグナルの重み付き集約＋確率モデル","関係":"─precedes→ 派生イベント／─requires→ 金融ニーズ"}}],
+    c.derived.map(d=>({id:d.id,cls:"der",t:d.label,t2:d.lead+"　"+d.prob+"%",meta:{"クラス":"LifeEvent（派生）／LifeStage","リードタイム":d.lead,"発生確率":d.prob+"%","意味":d.note,"関係":c.event.label+" ─precedes→ 本ノード"}})),
+    c.needs.map(n=>({id:n.id,cls:"need",t:n.label,t2:n.sub,meta:{"クラス":"FinancialNeed","規模・期間":n.sub,"導出元":n.from.join(", "),"関係":"LifeEvent ─requires→ 本ノード ─satisfiedBy→ Product"}})),
+    c.prods.map(p=>({id:p.id,cls:"prd",t:p.label,t2:p.sub,meta:{"クラス":"Product","内容":p.sub,"充足するニーズ":p.needs.join(", "),"関係":"Need ─satisfiedBy→ 本ノード（fitScore順）","制約":"適合性・制度上限による除外判定を通過"}}))
+  ];
+  const pos={},nodes=[];
+  cols.forEach((col,ci)=>{
+    const gap=Math.min(120,(H-40)/col.length), top=H/2-(col.length*gap)/2;
+    col.forEach((n,j)=>{
+      n.x=40+ci*COLX; n.y=top+j*gap+gap/2-NODEH/2; n.col=ci;
+      pos[n.id]=n; nodes.push(n);
+    });
+  });
+  const edges=[];
+  c.signals.forEach(s=>edges.push([s.id,"e0","indicates"]));
+  c.derived.forEach(d=>edges.push(["e0",d.id,"precedes"]));
+  c.needs.forEach(n=>n.from.forEach(f=>edges.push([f,n.id,"requires"])));
+  c.prods.forEach(p=>p.needs.forEach(n=>edges.push([n,p.id,"satisfiedBy"])));
+  return {nodes,pos,edges};
+}
+function ancestors(g,id){
+  const set=new Set([id]); let ch=true;
+  while(ch){ch=false; g.edges.forEach(([a,b])=>{if(set.has(b)&&!set.has(a)){set.add(a);ch=true;}});}
+  return set;
+}
+let G=null;
+function renderGraph(focusId){
+  const c=cur; G=buildNodes(c); selNode=null;
+  const keep=focusId?ancestors(G,focusId):null;
+  const W=40+5*COLX;
+  const labels=["SIGNAL","LIFE EVENT","派生 EVENT / STAGE","FINANCIAL NEED","PRODUCT"];
+  let svg=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="min-width:100%">
+    <defs><marker id="ar" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#b9c6bf"/></marker>
+      <marker id="arh" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#00a040"/></marker></defs>`;
+  labels.forEach((l,i)=>svg+=`<text class="collbl" x="${40+i*COLX}" y="22">${l}</text>`);
+  G.edges.forEach(([a,b,rel])=>{
+    const A=G.pos[a],B=G.pos[b]; if(!A||!B)return;
+    const x1=A.x+NODEW,y1=A.y+NODEH/2,x2=B.x,y2=B.y+NODEH/2,mx=(x1+x2)/2;
+    const hl=keep&&keep.has(a)&&keep.has(b);
+    const dim=keep&&!hl;
+    svg+=`<g class="edge ${hl?"hl":""} ${dim?"dim":""}">
+      <path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" marker-end="url(#${hl?"arh":"ar"})"/>
+      <text x="${mx}" y="${(y1+y2)/2-5}" text-anchor="middle">${rel}</text></g>`;
+  });
+  G.nodes.forEach(n=>{
+    const dim=keep&&!keep.has(n.id);
+    svg+=`<g class="nd ${n.cls} ${dim?"dim":""}" id="nd_${n.id}" onclick="pickNode('${n.id}')" style="cursor:pointer">
+      <rect x="${n.x}" y="${n.y}" width="${NODEW}" height="${NODEH}"/>
+      <text x="${n.x+12}" y="${n.y+21}">${trunc(n.t,15)}</text>
+      <text class="t2" x="${n.x+12}" y="${n.y+38}">${trunc(n.t2,24)}</text></g>`;
+  });
+  svg+=`</svg>`;
+  $("graph").innerHTML=svg;
+  if(focusId)pickNode(focusId); else defaultDetail();
+}
+function trunc(s,n){s=String(s);return s.length>n?s.slice(0,n)+"…":s;}
+function defaultDetail(){
+  $("nodeDetail").innerHTML=`<h3>ノード詳細</h3><div class="cap">グラフのノードをクリックすると、そのノードのクラス定義・プロパティ・データ出所・適用ルールが表示され、経路が強調されます。</div>
+   <div class="ai"><div class="h"><span class="dot"></span>この画面の読み方</div>
+   左から右へ「観測できた事実」→「推定されるイベント」→「将来の連鎖」→「金融ニーズ」→「商品」と読みます。
+   <b>顧客への説明は、この経路をそのまま言葉にすれば成立します。</b>逆に、経路が繋がらない提案は根拠が弱いということです。</div>`;
+}
+function pickNode(id){
+  const n=G.pos[id]; if(!n)return;
+  document.querySelectorAll(".nd").forEach(e=>e.classList.remove("sel"));
+  const el=$("nd_"+id); if(el)el.classList.add("sel");
+  const clsName={sig:"Signal",evt:"LifeEvent",der:"派生 LifeEvent / LifeStage",need:"FinancialNeed",prd:"Product"}[n.cls];
+  const rel=cur.recs.find(r=>r.prod===id);
+  $("nodeDetail").innerHTML=`<h3>ノード詳細　<span class="badge b-ok">${clsName}</span></h3>
+   <div style="font-size:16px;font-weight:800;margin:6px 0 10px">${n.t}</div>
+   <dl class="kv">${Object.entries(n.meta).map(([k,v])=>`<dt>${k}</dt><dd style="font-weight:500">${v}</dd>`).join("")}</dl>
+   <div style="margin-top:12px;display:flex;gap:7px;flex-wrap:wrap">
+     <button class="xlink" onclick="renderGraph('${id}')">この経路だけを表示</button>
+     ${rel?`<button class="xlink" onclick="go(4)">④ この商品の提案を見る</button>`:``}
+     ${n.cls==="need"?`<button class="xlink" onclick="go(4)">④ このニーズへの提案を見る</button>`:``}
+     ${n.cls==="sig"?`<button class="xlink" onclick="go(5)">⑤ このシグナルの寄与度を見る</button>`:``}
+   </div>`;
+}
+function renderRules(){
+  const c=cur;
+  const R={c1:[["R-01","加盟店カテゴリ ∈ {ブライダル, ジュエリー} AND 対個人定額送金の新規開始","LifeEvent:結婚 confidence += 0.42","ルール"],
+               ["R-07","結婚(conf>0.7) AND 賃貸更新月 ≤ 6ヶ月","住宅取得 precedes-prob = 0.62, lead = 14ヶ月","ルール＋統計"],
+               ["R-12","住宅取得","FinancialNeed:頭金形成(horizon = 36ヶ月)","ルール"],
+               ["R-20","Need:頭金形成 AND horizon ≤ 36ヶ月","Product:株式100%型 を除外","制約"],
+               ["M-03","行動ログ（住宅ローンシミュレータ到達）","住宅取得 confidence += 0.16","確率モデル"]],
+          c2:[["R-31","学資保険 満期 ≤ 6ヶ月","Need:満期金の再配分(期限あり) を生成","ルール"],
+              ["R-33","入学関連決済 AND 教育系サブスクの新規開始","LifeEvent:入学/教育費フェーズ conf += 0.39","ルール"],
+              ["R-40","返済経過 ≥ 10年 AND 借換シミュレータ利用","住宅ローン借換 prob = 0.44","ルール＋統計"],
+              ["R-55","Need:教育資金 AND horizon ≥ 10年","Product:NISA成長投資枠 fitScore = 0.86","ルール"],
+              ["R-21","中学受験検討(prob>0.5)","流動性 60万円を確保（長期投入の上限制約）","制約"]],
+          c3:[["R-61","退職金試算ページ ≥ 3回/14日","LifeEvent:退職準備 conf += 0.28","確率モデル"],
+              ["R-63","企業型DC 安定型へのスイッチ","リスク許容度の低下を検出 → 提案リスク上限を引下げ","制約"],
+              ["R-70","退職準備 AND 企業型DC 保有","Need:出口設計（退職所得控除の最適化）","ルール"],
+              ["R-72","介護施設への継続振込 ≥ 3ヶ月","相続対策 prob = 0.58（能動提案は情報提供にとどめる）","ルール＋抑制"],
+              ["R-80","年齢 ≥ 55 AND 出口期","高レバレッジ型を除外","制約"]],
+          c4:[["R-11","給与振込元の変更 AND 振込額 +10% 以上が3ヶ月継続","LifeEvent:転職・収入増 conf += 0.50","ルール"],
+              ["R-15","収入増 AND 投資への自発的振替なし","Need:余力の配分（滞留の検出）","ルール"],
+              ["R-18","NISAコンテンツ閲覧 ≥ 5記事/30日","関心スコア += 0.19 → 提案優先度を引上げ","確率モデル"],
+              ["R-24","投資経験 < 2年","レバレッジ型・複雑商品を除外","制約"],
+              ["R-27","チャネル選好 = アプリ","提案チャネルを非対面に切替","ルール"]],
+          c5:[["R-91","遠方ATM利用の急増 AND 医療機関への継続支払い","LifeEvent:介護開始 conf += 0.42（確度は中程度）","ルール"],
+              ["R-95","介護・疾病・相続カテゴリ","提案抑制フラグを有効化（能動的な商品提案を停止）","抑制ルール"],
+              ["R-96","介護開始 AND 教育費ピーク(+24ヶ月)","Need:流動性確保 を最優先に昇格","ルール"],
+              ["R-97","提案抑制フラグ = 有効","投資商品の増額提案を除外し、情報提供のみとする","制約"],
+              ["R-99","確度 < 0.75 AND センシティブ領域","断定的話法を禁止（トークスクリプト生成に制約を付与）","抑制ルール"]]}[c.id];
+  $("ruleRows").innerHTML=R.map(r=>`<tr><td><b>${r[0]}</b></td><td style="font-size:11.5px">${r[1]}</td>
+    <td style="font-size:11.5px">${r[2]}</td>
+    <td><span class="badge ${r[3].includes("抑制")||r[3]==="制約"?"b-mid":r[3]==="確率モデル"?"b-pp":"b-ok"}">${r[3]}</span></td></tr>`).join("");
+}
+
+/* =========================================================
+   ④ シミュレーションチャート
+   ========================================================= */
+function proj(start,monthly,r,years){
+  const a=[]; let v=start;
+  for(let y=0;y<=years;y++){ a.push(v); v=v*(1+r)+monthly*12; }
+  return a;
+}
+function renderSim(){
+  const s=cur.sim, W=760,Hh=280,P={l:62,r:16,t:14,b:28};
+  const base=proj(s.start,s.mBase,s.rBase,s.years);
+  const plan=proj(s.start,s.mPlan,s.rPlan,s.years);
+  const pess=proj(s.start,s.mPlan,Math.max(0,s.rPlan-0.028),s.years);
+  const opt =proj(s.start,s.mPlan,s.rPlan+0.028,s.years);
+  const max=Math.max(...opt,s.goal)*1.08;
+  const X=i=>P.l+(W-P.l-P.r)*i/s.years, Y=v=>Hh-P.b-(Hh-P.t-P.b)*v/max;
+  const path=a=>a.map((v,i)=>(i?"L":"M")+X(i)+","+Y(v)).join(" ");
+  const band=pess.map((v,i)=>(i?"L":"M")+X(i)+","+Y(v)).join(" ")+" "+opt.slice().reverse().map((v,i)=>"L"+X(s.years-i)+","+Y(v)).join(" ")+" Z";
+  let g=`<svg viewBox="0 0 ${W} ${Hh}" width="100%" style="max-width:100%">`;
+  for(let i=0;i<=4;i++){const v=max*i/4,y=Y(v);
+    g+=`<line x1="${P.l}" y1="${y}" x2="${W-P.r}" y2="${y}" stroke="#eef2f0"/>
+        <text x="${P.l-8}" y="${y+4}" text-anchor="end" font-size="10" fill="#8b9a93">${man(v)}</text>`;}
+  g+=`<line x1="${P.l}" y1="${Y(s.goal)}" x2="${W-P.r}" y2="${Y(s.goal)}" stroke="#d0452b" stroke-dasharray="5 4" stroke-width="1.5"/>
+      <text x="${P.l+8}" y="${Y(s.goal)-6}" font-size="10.5" fill="#d0452b" font-weight="700">目標 ${s.goalLabel}</text>`;
+  for(let i=0;i<=s.years;i+=Math.ceil(s.years/6))
+    g+=`<text x="${X(i)}" y="${Hh-8}" text-anchor="middle" font-size="10" fill="#8b9a93">${i}年後</text>`;
+  g+=`<path d="${band}" fill="rgba(0,160,64,.13)" stroke="none"/>
+      <path d="${path(base)}" fill="none" stroke="#b9c6bf" stroke-width="2.4" stroke-dasharray="6 4"/>
+      <path d="${path(plan)}" fill="none" stroke="#00a040" stroke-width="3"/>`;
+  g+=`<circle cx="${X(s.years)}" cy="${Y(plan[s.years])}" r="4.5" fill="#00a040"/>
+      <circle cx="${X(s.years)}" cy="${Y(base[s.years])}" r="4" fill="#b9c6bf"/>
+      <text x="${X(s.years)-6}" y="${Y(plan[s.years])-10}" text-anchor="end" font-size="11" font-weight="800" fill="#00722d">提案採用 ${man(plan[s.years])}</text>
+      <text x="${X(s.years)-6}" y="${Y(base[s.years])+16}" text-anchor="end" font-size="11" font-weight="700" fill="#7d8a84">現状維持 ${man(base[s.years])}</text>`;
+  g+=`</svg>
+   <div class="lgd"><span><i style="background:#00a040;border-color:#00a040"></i>提案採用（標準）</span>
+    <span><i style="background:rgba(0,160,64,.2);border-color:#a9d8bd"></i>悲観〜楽観レンジ</span>
+    <span><i style="background:#b9c6bf;border-color:#b9c6bf"></i>現状維持</span>
+    <span><i style="background:#fff;border-color:#d0452b"></i>目標ライン</span></div>`;
+  $("simChart").innerHTML=g;
+}
+
+/* =========================================================
+   AI コパイロット
+   ========================================================= */
+function ask(q){
+  if(!q)return;
+  const body=$("copBody");
+  body.insertAdjacentHTML("beforeend",`<div class="msg u">${q}</div>`);
+  const hit=cur.copilot.find(x=>x[0]===q);
+  const ans=hit?hit[1]:`「${q}」について、この画面の文脈で確認します。<b>本モックではサンプル応答のみ</b>を返します。実装時は③のオントロジー経路と⑤の根拠データを参照し、実在ノードにグラウンディングした回答を生成します（存在しない商品・根拠は生成しません）。`;
+  setTimeout(()=>{body.insertAdjacentHTML("beforeend",`<div class="msg a">${ans}</div>`);body.scrollTop=body.scrollHeight;},260);
+  $("copIn").value=""; body.scrollTop=body.scrollHeight;
+}
+
+renderCustomer();
+</script>
+</body>
+</html>
